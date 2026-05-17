@@ -1,0 +1,18 @@
+{
+	"rules": {
+		"preservedParamsIndependent": {
+			"Initial State": "SUCCESS",
+			"Range 1": {
+				"SUCCESS": [
+					"preservedParamsIndependent-Initial State-C.bar(uint256)"
+				]
+			},
+			"Range 2": {
+				"FAIL": [
+					"preservedParamsIndependent-Initial State-C.bar(uint256)-C.bar(uint256)",
+					"preservedParamsIndependent-Initial State-C.foo(uint256)-C.bar(uint256)"
+				]
+			}
+		}
+	}
+}

@@ -1,0 +1,30 @@
+{
+	"rules": {
+		"noneStorageInvariant": {
+			"Initial State": "SUCCESS",
+			"Range 1": {
+				"SUCCESS": [
+					"noneStorageInvariant-Initial State-C.getAndAdd(uint40)|C.setBar()"
+				]
+			},
+			"Range 2": {
+				"SUCCESS": [
+					"noneStorageInvariant-Initial State-C.setBar()-C.getAndAdd(uint40)",
+					"noneStorageInvariant-Initial State-C.getAndAdd(uint40)-C.setBar()"
+				]
+			},
+			"Range 3": {
+				"SUCCESS": [
+					"noneStorageInvariant-Initial State-C.getAndAdd(uint40)-C.setBar()-C.getAndAdd(uint40)",
+					"noneStorageInvariant-Initial State-C.setBar()-C.getAndAdd(uint40)-C.setBar()"
+				]
+			},
+			"Range 4": {
+				"SUCCESS": [
+					"noneStorageInvariant-Initial State-C.getAndAdd(uint40)-C.setBar()-C.getAndAdd(uint40)-C.setBar()",
+					"noneStorageInvariant-Initial State-C.setBar()-C.getAndAdd(uint40)-C.setBar()-C.getAndAdd(uint40)"
+				]
+			}
+		}
+	}
+}

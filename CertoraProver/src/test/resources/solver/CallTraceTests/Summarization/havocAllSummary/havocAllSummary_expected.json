@@ -1,0 +1,999 @@
+{
+    "message": {
+        "text": "havocAllSummary()",
+        "arguments": [
+        ]
+    },
+    "status": "",
+    "childrenList": [
+        {
+            "message": {
+                "text": "Global State",
+                "arguments": [
+                ]
+            },
+            "status": "",
+            "childrenList": [
+                {
+                    "message": {
+                        "text": "Balances",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                        {
+                            "message": {
+                                "text": "0x8200.balance: '{0}'",
+                                "arguments": [
+                                    {
+                                        "value": "2^255",
+                                        "values": [
+                                            "2^255",
+                                            "57896044618658097711785492504343953926634992332820282019728792003956564819968",
+                                            "0x8000000000000000000000000000000000000000000000000000000000000000"
+                                        ],
+                                        "tooltip": "balance",
+                                        "truncatable": false
+                                    }
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": null
+                        },
+                        {
+                            "message": {
+                                "text": "Test.balance: '{0}'",
+                                "arguments": [
+                                    {
+                                        "value": "2^255",
+                                        "values": [
+                                            "2^255",
+                                            "57896044618658097711785492504343953926634992332820282019728792003956564819968",
+                                            "0x8000000000000000000000000000000000000000000000000000000000000000"
+                                        ],
+                                        "tooltip": "balance",
+                                        "truncatable": false
+                                    }
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": null
+                        }
+                    ],
+                    "jumpToDefinition": null,
+                    "storageId": 1
+                }
+            ],
+            "jumpToDefinition": null,
+            "storageId": null
+        },
+        {
+            "message": {
+                "text": "rule parameters setup",
+                "arguments": [
+                ]
+            },
+            "status": "",
+            "childrenList": [
+            ],
+            "jumpToDefinition": null
+        },
+        {
+            "message": {
+                "text": "Setup",
+                "arguments": [
+                ]
+            },
+            "status": "",
+            "childrenList": [
+                {
+                    "message": {
+                        "text": "multi contract setup",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "contract address vars initialized",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "setup read tracking instrumentation",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "last storage initialize",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "assuming contracts in scene with non-empty bytecode have EXTCODESIZE larger than zero",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "assuming address(0).code has no code deployed",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "assumptions about contracts' addresses",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "assumptions about static addresses",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "establish addresses of precompiled contracts",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "assumptions about uniqueness of contracts' addresses",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "static links",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "record starting nonces",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "cloned contracts have no balances",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "Linked immutable setup",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "Constrain immutables",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "establish equivalence of extension and base contract immutables",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "Assuming all requireInvariants commands globally",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                }
+            ],
+            "jumpToDefinition": null
+        },
+        {
+            "message": {
+                "text": "env e",
+                "arguments": [
+                ]
+            },
+            "status": "",
+            "childrenList": [
+            ],
+            "jumpToDefinition": {
+                "file": "Summarization.spec",
+                "start": {
+                    "line": 24,
+                    "col": 5
+                },
+                "end": {
+                    "line": 24,
+                    "col": 11
+                }
+            }
+        },
+        {
+            "message": {
+                "text": "assert Test.havocAllSummary(e) == Test.havocAllSummary(e)",
+                "arguments": [
+                ]
+            },
+            "status": "",
+            "childrenList": [
+                {
+                    "message": {
+                        "text": "Test.havocAllSummary() ↪ '{0}'",
+                        "arguments": [
+                            {
+                                "value": "2^255",
+                                "values": [
+                                    "2^255",
+                                    "57896044618658097711785492504343953926634992332820282019728792003956564819968",
+                                    "0x8000000000000000000000000000000000000000000000000000000000000000"
+                                ],
+                                "tooltip": "value",
+                                "truncatable": false
+                            }
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                        {
+                            "message": {
+                                "text": "sender: '{0}'; receiver: '{1}'; transferred amount: '{2}'",
+                                "arguments": [
+                                    {
+                                        "value": "0x8200",
+                                        "values": [
+                                            "0x8200",
+                                            "0x8200",
+                                            "0x8200"
+                                        ],
+                                        "tooltip": "address of sender",
+                                        "truncatable": true
+                                    },
+                                    {
+                                        "value": "Test",
+                                        "values": [
+                                            "Test",
+                                            "Test",
+                                            "0xa"
+                                        ],
+                                        "tooltip": "address of receiver",
+                                        "truncatable": false
+                                    },
+                                    {
+                                        "value": "0x0",
+                                        "values": [
+                                            "0x0",
+                                            "0",
+                                            "0x0"
+                                        ],
+                                        "tooltip": "transferred amount",
+                                        "truncatable": true
+                                    }
+                                ]
+                            },
+                            "status": "TRANSFER",
+                            "childrenList": [
+                                {
+                                    "message": {
+                                        "text": "Load from: sender.balance ↪ '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "2^255",
+                                                "values": [
+                                                    "2^255",
+                                                    "57896044618658097711785492504343953926634992332820282019728792003956564819968",
+                                                    "0x8000000000000000000000000000000000000000000000000000000000000000"
+                                                ],
+                                                "tooltip": "balance",
+                                                "truncatable": false
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                },
+                                {
+                                    "message": {
+                                        "text": "Store at: sender.balance ↪ '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "2^255",
+                                                "values": [
+                                                    "2^255",
+                                                    "57896044618658097711785492504343953926634992332820282019728792003956564819968",
+                                                    "0x8000000000000000000000000000000000000000000000000000000000000000"
+                                                ],
+                                                "tooltip": "balance",
+                                                "truncatable": false
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                },
+                                {
+                                    "message": {
+                                        "text": "Load from: receiver.balance ↪ '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "2^255",
+                                                "values": [
+                                                    "2^255",
+                                                    "57896044618658097711785492504343953926634992332820282019728792003956564819968",
+                                                    "0x8000000000000000000000000000000000000000000000000000000000000000"
+                                                ],
+                                                "tooltip": "balance",
+                                                "truncatable": false
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                },
+                                {
+                                    "message": {
+                                        "text": "Store at: receiver.balance ↪ '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "2^255",
+                                                "values": [
+                                                    "2^255",
+                                                    "57896044618658097711785492504343953926634992332820282019728792003956564819968",
+                                                    "0x8000000000000000000000000000000000000000000000000000000000000000"
+                                                ],
+                                                "tooltip": "balance",
+                                                "truncatable": false
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                }
+                            ],
+                            "jumpToDefinition": null
+                        },
+                        {
+                            "message": {
+                                "text": "Evaluate branch condition",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Test.sol",
+                                "start": {
+                                    "line": 33,
+                                    "col": 1
+                                },
+                                "end": {
+                                    "line": 86,
+                                    "col": 2
+                                }
+                            }
+                        },
+                        {
+                            "message": {
+                                "text": "toSummarize(): HAVOC_ALL summary @ Summarization.spec:8:34()",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "SUMMARIZED",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Summarization.spec",
+                                "start": {
+                                    "line": 8,
+                                    "col": 34
+                                },
+                                "end": {
+                                    "line": 8,
+                                    "col": 43
+                                }
+                            }
+                        },
+                        {
+                            "message": {
+                                "text": "Evaluate branch condition",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Test.sol",
+                                "start": {
+                                    "line": 40,
+                                    "col": 16
+                                },
+                                "end": {
+                                    "line": 40,
+                                    "col": 38
+                                }
+                            }
+                        },
+                        {
+                            "message": {
+                                "text": "Evaluate branch condition",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Test.sol",
+                                "start": {
+                                    "line": 40,
+                                    "col": 16
+                                },
+                                "end": {
+                                    "line": 40,
+                                    "col": 38
+                                }
+                            }
+                        },
+                        {
+                            "message": {
+                                "text": "Return",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Test.sol",
+                                "start": {
+                                    "line": 39,
+                                    "col": 5
+                                },
+                                "end": {
+                                    "line": 41,
+                                    "col": 6
+                                }
+                            }
+                        }
+                    ],
+                    "jumpToDefinition": {
+                        "file": "Test.sol",
+                        "start": {
+                            "line": 39,
+                            "col": 5
+                        },
+                        "end": {
+                            "line": 41,
+                            "col": 6
+                        }
+                    }
+                },
+                {
+                    "message": {
+                        "text": "Test.havocAllSummary() ↪ '{0}'",
+                        "arguments": [
+                            {
+                                "value": "2^254",
+                                "values": [
+                                    "2^254",
+                                    "28948022309329048855892746252171976963317496166410141009864396001978282409984",
+                                    "0x4000000000000000000000000000000000000000000000000000000000000000"
+                                ],
+                                "tooltip": "value",
+                                "truncatable": false
+                            }
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                        {
+                            "message": {
+                                "text": "sender: '{0}'; receiver: '{1}'; transferred amount: '{2}'",
+                                "arguments": [
+                                    {
+                                        "value": "0x8200",
+                                        "values": [
+                                            "0x8200",
+                                            "0x8200",
+                                            "0x8200"
+                                        ],
+                                        "tooltip": "address of sender",
+                                        "truncatable": true
+                                    },
+                                    {
+                                        "value": "Test",
+                                        "values": [
+                                            "Test",
+                                            "Test",
+                                            "0xa"
+                                        ],
+                                        "tooltip": "address of receiver",
+                                        "truncatable": false
+                                    },
+                                    {
+                                        "value": "0x0",
+                                        "values": [
+                                            "0x0",
+                                            "0",
+                                            "0x0"
+                                        ],
+                                        "tooltip": "transferred amount",
+                                        "truncatable": true
+                                    }
+                                ]
+                            },
+                            "status": "TRANSFER",
+                            "childrenList": [
+                                {
+                                    "message": {
+                                        "text": "Load from: sender.balance ↪ '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "2^255",
+                                                "values": [
+                                                    "2^255",
+                                                    "57896044618658097711785492504343953926634992332820282019728792003956564819968",
+                                                    "0x8000000000000000000000000000000000000000000000000000000000000000"
+                                                ],
+                                                "tooltip": "balance",
+                                                "truncatable": false
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                },
+                                {
+                                    "message": {
+                                        "text": "Store at: sender.balance ↪ '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "2^255",
+                                                "values": [
+                                                    "2^255",
+                                                    "57896044618658097711785492504343953926634992332820282019728792003956564819968",
+                                                    "0x8000000000000000000000000000000000000000000000000000000000000000"
+                                                ],
+                                                "tooltip": "balance",
+                                                "truncatable": false
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                },
+                                {
+                                    "message": {
+                                        "text": "Load from: receiver.balance ↪ '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "2^255",
+                                                "values": [
+                                                    "2^255",
+                                                    "57896044618658097711785492504343953926634992332820282019728792003956564819968",
+                                                    "0x8000000000000000000000000000000000000000000000000000000000000000"
+                                                ],
+                                                "tooltip": "balance",
+                                                "truncatable": false
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                },
+                                {
+                                    "message": {
+                                        "text": "Store at: receiver.balance ↪ '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "2^255",
+                                                "values": [
+                                                    "2^255",
+                                                    "57896044618658097711785492504343953926634992332820282019728792003956564819968",
+                                                    "0x8000000000000000000000000000000000000000000000000000000000000000"
+                                                ],
+                                                "tooltip": "balance",
+                                                "truncatable": false
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                }
+                            ],
+                            "jumpToDefinition": null
+                        },
+                        {
+                            "message": {
+                                "text": "Evaluate branch condition",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Test.sol",
+                                "start": {
+                                    "line": 33,
+                                    "col": 1
+                                },
+                                "end": {
+                                    "line": 86,
+                                    "col": 2
+                                }
+                            }
+                        },
+                        {
+                            "message": {
+                                "text": "toSummarize(): HAVOC_ALL summary @ Summarization.spec:8:34()",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "SUMMARIZED",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Summarization.spec",
+                                "start": {
+                                    "line": 8,
+                                    "col": 34
+                                },
+                                "end": {
+                                    "line": 8,
+                                    "col": 43
+                                }
+                            }
+                        },
+                        {
+                            "message": {
+                                "text": "Evaluate branch condition",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Test.sol",
+                                "start": {
+                                    "line": 40,
+                                    "col": 16
+                                },
+                                "end": {
+                                    "line": 40,
+                                    "col": 38
+                                }
+                            }
+                        },
+                        {
+                            "message": {
+                                "text": "Evaluate branch condition",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Test.sol",
+                                "start": {
+                                    "line": 40,
+                                    "col": 16
+                                },
+                                "end": {
+                                    "line": 40,
+                                    "col": 38
+                                }
+                            }
+                        },
+                        {
+                            "message": {
+                                "text": "Return",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Test.sol",
+                                "start": {
+                                    "line": 39,
+                                    "col": 5
+                                },
+                                "end": {
+                                    "line": 41,
+                                    "col": 6
+                                }
+                            }
+                        }
+                    ],
+                    "jumpToDefinition": {
+                        "file": "Test.sol",
+                        "start": {
+                            "line": 39,
+                            "col": 5
+                        },
+                        "end": {
+                            "line": 41,
+                            "col": 6
+                        }
+                    }
+                },
+                {
+                    "message": {
+                        "text": "Test.havocAllSummary(e) == Test.havocAllSummary(e) ↪ '{0}'",
+                        "arguments": [
+                            {
+                                "value": "false",
+                                "values": [
+                                    "false"
+                                ],
+                                "tooltip": "value of expression",
+                                "truncatable": false
+                            }
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                        {
+                            "message": {
+                                "text": "Test.havocAllSummary(e) ↪ '{0}'",
+                                "arguments": [
+                                    {
+                                        "value": "2^255",
+                                        "values": [
+                                            "2^255"
+                                        ],
+                                        "tooltip": "value of expression",
+                                        "truncatable": false
+                                    }
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Summarization.spec",
+                                "start": {
+                                    "line": 25,
+                                    "col": 9
+                                },
+                                "end": {
+                                    "line": 25,
+                                    "col": 27
+                                }
+                            }
+                        },
+                        {
+                            "message": {
+                                "text": "Test.havocAllSummary(e) ↪ '{0}'",
+                                "arguments": [
+                                    {
+                                        "value": "2^254",
+                                        "values": [
+                                            "2^254"
+                                        ],
+                                        "tooltip": "value of expression",
+                                        "truncatable": false
+                                    }
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Summarization.spec",
+                                "start": {
+                                    "line": 25,
+                                    "col": 31
+                                },
+                                "end": {
+                                    "line": 25,
+                                    "col": 49
+                                }
+                            }
+                        }
+                    ],
+                    "jumpToDefinition": {
+                        "file": "Summarization.spec",
+                        "start": {
+                            "line": 25,
+                            "col": 9
+                        },
+                        "end": {
+                            "line": 25,
+                            "col": 49
+                        }
+                    }
+                },
+                {
+                    "message": {
+                        "text": "Global State",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                        {
+                            "message": {
+                                "text": "Balances",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                                {
+                                    "message": {
+                                        "text": "0x8200.balance: '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "*",
+                                                "values": [
+                                                    "*"
+                                                ],
+                                                "tooltip": "unused value",
+                                                "truncatable": false
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                },
+                                {
+                                    "message": {
+                                        "text": "Test.balance: '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "*",
+                                                "values": [
+                                                    "*"
+                                                ],
+                                                "tooltip": "unused value",
+                                                "truncatable": false
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                }
+                            ],
+                            "jumpToDefinition": null,
+                            "storageId": 2
+                        }
+                    ],
+                    "jumpToDefinition": null,
+                    "storageId": null
+                }
+            ],
+            "jumpToDefinition": {
+                "file": "Summarization.spec",
+                "start": {
+                    "line": 25,
+                    "col": 2
+                },
+                "end": {
+                    "line": 25,
+                    "col": 65
+                }
+            }
+        }
+    ],
+    "jumpToDefinition": null
+}

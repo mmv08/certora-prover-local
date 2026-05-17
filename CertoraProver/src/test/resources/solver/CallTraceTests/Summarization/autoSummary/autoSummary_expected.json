@@ -1,0 +1,999 @@
+{
+    "message": {
+        "text": "autoSummary()",
+        "arguments": [
+        ]
+    },
+    "status": "",
+    "childrenList": [
+        {
+            "message": {
+                "text": "Global State",
+                "arguments": [
+                ]
+            },
+            "status": "",
+            "childrenList": [
+                {
+                    "message": {
+                        "text": "Balances",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                        {
+                            "message": {
+                                "text": "0x401.balance: '{0}'",
+                                "arguments": [
+                                    {
+                                        "value": "0x0",
+                                        "values": [
+                                            "0x0",
+                                            "0",
+                                            "0x0"
+                                        ],
+                                        "tooltip": "balance",
+                                        "truncatable": true
+                                    }
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": null
+                        },
+                        {
+                            "message": {
+                                "text": "Test.balance: '{0}'",
+                                "arguments": [
+                                    {
+                                        "value": "0x0",
+                                        "values": [
+                                            "0x0",
+                                            "0",
+                                            "0x0"
+                                        ],
+                                        "tooltip": "balance",
+                                        "truncatable": true
+                                    }
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": null
+                        }
+                    ],
+                    "jumpToDefinition": null,
+                    "storageId": 1
+                }
+            ],
+            "jumpToDefinition": null,
+            "storageId": null
+        },
+        {
+            "message": {
+                "text": "rule parameters setup",
+                "arguments": [
+                ]
+            },
+            "status": "",
+            "childrenList": [
+            ],
+            "jumpToDefinition": null
+        },
+        {
+            "message": {
+                "text": "Setup",
+                "arguments": [
+                ]
+            },
+            "status": "",
+            "childrenList": [
+                {
+                    "message": {
+                        "text": "multi contract setup",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "contract address vars initialized",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "setup read tracking instrumentation",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "last storage initialize",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "assuming contracts in scene with non-empty bytecode have EXTCODESIZE larger than zero",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "assuming address(0).code has no code deployed",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "assumptions about contracts' addresses",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "assumptions about static addresses",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "establish addresses of precompiled contracts",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "assumptions about uniqueness of contracts' addresses",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "static links",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "record starting nonces",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "cloned contracts have no balances",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "Linked immutable setup",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "Constrain immutables",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "establish equivalence of extension and base contract immutables",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                },
+                {
+                    "message": {
+                        "text": "Assuming all requireInvariants commands globally",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                    ],
+                    "jumpToDefinition": null
+                }
+            ],
+            "jumpToDefinition": null
+        },
+        {
+            "message": {
+                "text": "env e",
+                "arguments": [
+                ]
+            },
+            "status": "",
+            "childrenList": [
+            ],
+            "jumpToDefinition": {
+                "file": "Summarization.spec",
+                "start": {
+                    "line": 34,
+                    "col": 5
+                },
+                "end": {
+                    "line": 34,
+                    "col": 11
+                }
+            }
+        },
+        {
+            "message": {
+                "text": "assert Test.autoSummary(e) == Test.autoSummary(e)",
+                "arguments": [
+                ]
+            },
+            "status": "",
+            "childrenList": [
+                {
+                    "message": {
+                        "text": "Test.autoSummary() ↪ '{0}'",
+                        "arguments": [
+                            {
+                                "value": "0x0",
+                                "values": [
+                                    "0x0",
+                                    "0",
+                                    "0x0"
+                                ],
+                                "tooltip": "value",
+                                "truncatable": true
+                            }
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                        {
+                            "message": {
+                                "text": "sender: '{0}'; receiver: '{1}'; transferred amount: '{2}'",
+                                "arguments": [
+                                    {
+                                        "value": "0x401",
+                                        "values": [
+                                            "0x401",
+                                            "0x401",
+                                            "0x401"
+                                        ],
+                                        "tooltip": "address of sender",
+                                        "truncatable": true
+                                    },
+                                    {
+                                        "value": "Test",
+                                        "values": [
+                                            "Test",
+                                            "Test",
+                                            "0x3"
+                                        ],
+                                        "tooltip": "address of receiver",
+                                        "truncatable": false
+                                    },
+                                    {
+                                        "value": "0x0",
+                                        "values": [
+                                            "0x0",
+                                            "0",
+                                            "0x0"
+                                        ],
+                                        "tooltip": "transferred amount",
+                                        "truncatable": true
+                                    }
+                                ]
+                            },
+                            "status": "TRANSFER",
+                            "childrenList": [
+                                {
+                                    "message": {
+                                        "text": "Load from: sender.balance ↪ '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "0x0",
+                                                "values": [
+                                                    "0x0",
+                                                    "0",
+                                                    "0x0"
+                                                ],
+                                                "tooltip": "balance",
+                                                "truncatable": true
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                },
+                                {
+                                    "message": {
+                                        "text": "Store at: sender.balance ↪ '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "0x0",
+                                                "values": [
+                                                    "0x0",
+                                                    "0",
+                                                    "0x0"
+                                                ],
+                                                "tooltip": "balance",
+                                                "truncatable": true
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                },
+                                {
+                                    "message": {
+                                        "text": "Load from: receiver.balance ↪ '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "0x0",
+                                                "values": [
+                                                    "0x0",
+                                                    "0",
+                                                    "0x0"
+                                                ],
+                                                "tooltip": "balance",
+                                                "truncatable": true
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                },
+                                {
+                                    "message": {
+                                        "text": "Store at: receiver.balance ↪ '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "0x0",
+                                                "values": [
+                                                    "0x0",
+                                                    "0",
+                                                    "0x0"
+                                                ],
+                                                "tooltip": "balance",
+                                                "truncatable": true
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                }
+                            ],
+                            "jumpToDefinition": null
+                        },
+                        {
+                            "message": {
+                                "text": "Evaluate branch condition",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Test.sol",
+                                "start": {
+                                    "line": 33,
+                                    "col": 1
+                                },
+                                "end": {
+                                    "line": 86,
+                                    "col": 2
+                                }
+                            }
+                        },
+                        {
+                            "message": {
+                                "text": "toSummarize(): AUTO summary @ Summarization.spec:10:34()",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "SUMMARIZED",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Summarization.spec",
+                                "start": {
+                                    "line": 10,
+                                    "col": 34
+                                },
+                                "end": {
+                                    "line": 10,
+                                    "col": 38
+                                }
+                            }
+                        },
+                        {
+                            "message": {
+                                "text": "Evaluate branch condition",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Test.sol",
+                                "start": {
+                                    "line": 48,
+                                    "col": 16
+                                },
+                                "end": {
+                                    "line": 48,
+                                    "col": 38
+                                }
+                            }
+                        },
+                        {
+                            "message": {
+                                "text": "Evaluate branch condition",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Test.sol",
+                                "start": {
+                                    "line": 48,
+                                    "col": 16
+                                },
+                                "end": {
+                                    "line": 48,
+                                    "col": 38
+                                }
+                            }
+                        },
+                        {
+                            "message": {
+                                "text": "Return",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Test.sol",
+                                "start": {
+                                    "line": 47,
+                                    "col": 5
+                                },
+                                "end": {
+                                    "line": 49,
+                                    "col": 6
+                                }
+                            }
+                        }
+                    ],
+                    "jumpToDefinition": {
+                        "file": "Test.sol",
+                        "start": {
+                            "line": 47,
+                            "col": 5
+                        },
+                        "end": {
+                            "line": 49,
+                            "col": 6
+                        }
+                    }
+                },
+                {
+                    "message": {
+                        "text": "Test.autoSummary() ↪ '{0}'",
+                        "arguments": [
+                            {
+                                "value": "0x1",
+                                "values": [
+                                    "0x1",
+                                    "1",
+                                    "0x1"
+                                ],
+                                "tooltip": "value",
+                                "truncatable": true
+                            }
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                        {
+                            "message": {
+                                "text": "sender: '{0}'; receiver: '{1}'; transferred amount: '{2}'",
+                                "arguments": [
+                                    {
+                                        "value": "0x401",
+                                        "values": [
+                                            "0x401",
+                                            "0x401",
+                                            "0x401"
+                                        ],
+                                        "tooltip": "address of sender",
+                                        "truncatable": true
+                                    },
+                                    {
+                                        "value": "Test",
+                                        "values": [
+                                            "Test",
+                                            "Test",
+                                            "0x3"
+                                        ],
+                                        "tooltip": "address of receiver",
+                                        "truncatable": false
+                                    },
+                                    {
+                                        "value": "0x0",
+                                        "values": [
+                                            "0x0",
+                                            "0",
+                                            "0x0"
+                                        ],
+                                        "tooltip": "transferred amount",
+                                        "truncatable": true
+                                    }
+                                ]
+                            },
+                            "status": "TRANSFER",
+                            "childrenList": [
+                                {
+                                    "message": {
+                                        "text": "Load from: sender.balance ↪ '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "0x0",
+                                                "values": [
+                                                    "0x0",
+                                                    "0",
+                                                    "0x0"
+                                                ],
+                                                "tooltip": "balance",
+                                                "truncatable": true
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                },
+                                {
+                                    "message": {
+                                        "text": "Store at: sender.balance ↪ '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "0x0",
+                                                "values": [
+                                                    "0x0",
+                                                    "0",
+                                                    "0x0"
+                                                ],
+                                                "tooltip": "balance",
+                                                "truncatable": true
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                },
+                                {
+                                    "message": {
+                                        "text": "Load from: receiver.balance ↪ '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "0x0",
+                                                "values": [
+                                                    "0x0",
+                                                    "0",
+                                                    "0x0"
+                                                ],
+                                                "tooltip": "balance",
+                                                "truncatable": true
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                },
+                                {
+                                    "message": {
+                                        "text": "Store at: receiver.balance ↪ '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "0x0",
+                                                "values": [
+                                                    "0x0",
+                                                    "0",
+                                                    "0x0"
+                                                ],
+                                                "tooltip": "balance",
+                                                "truncatable": true
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                }
+                            ],
+                            "jumpToDefinition": null
+                        },
+                        {
+                            "message": {
+                                "text": "Evaluate branch condition",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Test.sol",
+                                "start": {
+                                    "line": 33,
+                                    "col": 1
+                                },
+                                "end": {
+                                    "line": 86,
+                                    "col": 2
+                                }
+                            }
+                        },
+                        {
+                            "message": {
+                                "text": "toSummarize(): AUTO summary @ Summarization.spec:10:34()",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "SUMMARIZED",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Summarization.spec",
+                                "start": {
+                                    "line": 10,
+                                    "col": 34
+                                },
+                                "end": {
+                                    "line": 10,
+                                    "col": 38
+                                }
+                            }
+                        },
+                        {
+                            "message": {
+                                "text": "Evaluate branch condition",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Test.sol",
+                                "start": {
+                                    "line": 48,
+                                    "col": 16
+                                },
+                                "end": {
+                                    "line": 48,
+                                    "col": 38
+                                }
+                            }
+                        },
+                        {
+                            "message": {
+                                "text": "Evaluate branch condition",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Test.sol",
+                                "start": {
+                                    "line": 48,
+                                    "col": 16
+                                },
+                                "end": {
+                                    "line": 48,
+                                    "col": 38
+                                }
+                            }
+                        },
+                        {
+                            "message": {
+                                "text": "Return",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Test.sol",
+                                "start": {
+                                    "line": 47,
+                                    "col": 5
+                                },
+                                "end": {
+                                    "line": 49,
+                                    "col": 6
+                                }
+                            }
+                        }
+                    ],
+                    "jumpToDefinition": {
+                        "file": "Test.sol",
+                        "start": {
+                            "line": 47,
+                            "col": 5
+                        },
+                        "end": {
+                            "line": 49,
+                            "col": 6
+                        }
+                    }
+                },
+                {
+                    "message": {
+                        "text": "Test.autoSummary(e) == Test.autoSummary(e) ↪ '{0}'",
+                        "arguments": [
+                            {
+                                "value": "false",
+                                "values": [
+                                    "false"
+                                ],
+                                "tooltip": "value of expression",
+                                "truncatable": false
+                            }
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                        {
+                            "message": {
+                                "text": "Test.autoSummary(e) ↪ '{0}'",
+                                "arguments": [
+                                    {
+                                        "value": "0x0",
+                                        "values": [
+                                            "0x0"
+                                        ],
+                                        "tooltip": "value of expression",
+                                        "truncatable": true
+                                    }
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Summarization.spec",
+                                "start": {
+                                    "line": 35,
+                                    "col": 9
+                                },
+                                "end": {
+                                    "line": 35,
+                                    "col": 23
+                                }
+                            }
+                        },
+                        {
+                            "message": {
+                                "text": "Test.autoSummary(e) ↪ '{0}'",
+                                "arguments": [
+                                    {
+                                        "value": "0x1",
+                                        "values": [
+                                            "0x1"
+                                        ],
+                                        "tooltip": "value of expression",
+                                        "truncatable": true
+                                    }
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                            ],
+                            "jumpToDefinition": {
+                                "file": "Summarization.spec",
+                                "start": {
+                                    "line": 35,
+                                    "col": 27
+                                },
+                                "end": {
+                                    "line": 35,
+                                    "col": 41
+                                }
+                            }
+                        }
+                    ],
+                    "jumpToDefinition": {
+                        "file": "Summarization.spec",
+                        "start": {
+                            "line": 35,
+                            "col": 9
+                        },
+                        "end": {
+                            "line": 35,
+                            "col": 41
+                        }
+                    }
+                },
+                {
+                    "message": {
+                        "text": "Global State",
+                        "arguments": [
+                        ]
+                    },
+                    "status": "",
+                    "childrenList": [
+                        {
+                            "message": {
+                                "text": "Balances",
+                                "arguments": [
+                                ]
+                            },
+                            "status": "",
+                            "childrenList": [
+                                {
+                                    "message": {
+                                        "text": "0x401.balance: '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "*",
+                                                "values": [
+                                                    "*"
+                                                ],
+                                                "tooltip": "unused value",
+                                                "truncatable": false
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                },
+                                {
+                                    "message": {
+                                        "text": "Test.balance: '{0}'",
+                                        "arguments": [
+                                            {
+                                                "value": "*",
+                                                "values": [
+                                                    "*"
+                                                ],
+                                                "tooltip": "unused value",
+                                                "truncatable": false
+                                            }
+                                        ]
+                                    },
+                                    "status": "",
+                                    "childrenList": [
+                                    ],
+                                    "jumpToDefinition": null
+                                }
+                            ],
+                            "jumpToDefinition": null,
+                            "storageId": 2
+                        }
+                    ],
+                    "jumpToDefinition": null,
+                    "storageId": null
+                }
+            ],
+            "jumpToDefinition": {
+                "file": "Summarization.spec",
+                "start": {
+                    "line": 35,
+                    "col": 2
+                },
+                "end": {
+                    "line": 35,
+                    "col": 57
+                }
+            }
+        }
+    ],
+    "jumpToDefinition": null
+}

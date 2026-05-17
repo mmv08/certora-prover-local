@@ -1,0 +1,26 @@
+{
+  "rules": {
+    "envfreeFuncsStaticCheck": {
+      "FAIL": [],
+      "SANITY_FAIL": [],
+      "SUCCESS": [
+        "callSummarizeMe(bool)",
+        "callSummarizeMeReturning(bool)",
+        "callSummarizeMeReturningInternal(bool)",
+        "alwaysRevertContractFun()"
+      ],
+      "TIMEOUT": [],
+      "UNKNOWN": []
+    },
+    "cvlRevertCanRevert": "SUCCESS",
+    "goingThroughSummary": "SUCCESS",
+    "goingThroughSummaryWithReturnValue": "SUCCESS",
+    "goingThroughSummaryWithReturnValueInternal": "SUCCESS",
+    "withoutWithRevertCannotRevert": "SUCCESS",
+    "codeAfterRevertIsSkipped": "SUCCESS",
+    "differentRevertReasons": "SUCCESS",
+    "indirectRevert": "SUCCESS",
+    "indirectRevertViaContract": "SUCCESS",
+    "manyRevertPaths": "SUCCESS"
+  }
+}

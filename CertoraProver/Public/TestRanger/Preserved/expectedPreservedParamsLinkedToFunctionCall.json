@@ -1,0 +1,18 @@
+{
+	"rules": {
+		"preservedParamsLinkedToFunctionCall": {
+			"Initial State": "SUCCESS",
+			"Range 1": {
+				"SUCCESS": [
+					"preservedParamsLinkedToFunctionCall-Initial State-C.foo(uint256)"
+				]
+			},
+			"Range 2": {
+				"SUCCESS": [
+					"preservedParamsLinkedToFunctionCall-Initial State-C.bar(uint256)-C.foo(uint256)",
+					"preservedParamsLinkedToFunctionCall-Initial State-C.foo(uint256)-C.foo(uint256)"
+				]
+			}
+		}
+	}
+}

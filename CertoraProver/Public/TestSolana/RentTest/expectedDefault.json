@@ -1,0 +1,7 @@
+{
+  "assertMessages": {},
+    "rules": {
+        "rent_minimum_balance_nonzero": "SUCCESS",
+	"rent_minimum_balance_nonzero_fail": "FAIL"
+  }
+}

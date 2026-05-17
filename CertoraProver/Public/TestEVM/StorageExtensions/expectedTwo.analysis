@@ -1,0 +1,38 @@
+{
+  "AddInternalFunctions": {
+    "sanity-doOtherThing(uint256,bool)-Assertions": true,
+    "sanity-doThing(uint256,bool)-Assertions": true,
+    "sanity-doOtherThing(uint256,bool)-Satisfy_Reaching_end_of_methods_code_(Dummy_spec_1_1)": true,
+    "sanity-doThing(uint256,bool)-Satisfy_Reaching_end_of_methods_code_(Dummy_spec_1_1)": true
+  },
+  "CALLGRAPH": {
+    "constructor()": false,
+    "doOtherThing(uint256,bool)": true,
+    "doThing(uint256,bool)": true
+  },
+  "INIT": {
+    "Test-doOtherThing(uint256,bool)": true,
+    "Test-doThing(uint256,bool)": true
+  },
+  "NonLinearStats": {
+    "sanity-doOtherThing(uint256,bool)-Satisfy_Reaching_end_of_methods_code_(Dummy_spec_1_1)": [true, true],
+    "sanity-doThing(uint256,bool)-Satisfy_Reaching_end_of_methods_code_(Dummy_spec_1_1)": [true, true]
+  },
+  "POINTSTO": {
+    "Test-doOtherThing(uint256,bool)": true,
+    "Test-doThing(uint256,bool)": true,
+    "constructor()": false,
+    "doOtherThing(uint256,bool)": true,
+    "doThing(uint256,bool)": true
+  },
+  "PathCountStats": {
+    "sanity-doOtherThing(uint256,bool)-Satisfy_Reaching_end_of_methods_code_(Dummy_spec_1_1)": [true, true],
+    "sanity-doThing(uint256,bool)-Satisfy_Reaching_end_of_methods_code_(Dummy_spec_1_1)": [true, true]
+  },
+  "SKeyDetection": {
+    "sanity-doOtherThing(uint256,bool)-Assertions": true,
+    "sanity-doThing(uint256,bool)-Assertions": true,
+    "sanity-doThing(uint256,bool)-Satisfy_Reaching_end_of_methods_code_(Dummy_spec_1_1)": true,
+    "sanity-doOtherThing(uint256,bool)-Satisfy_Reaching_end_of_methods_code_(Dummy_spec_1_1)": true
+  }
+}

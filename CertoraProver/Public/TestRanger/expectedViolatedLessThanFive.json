@@ -1,0 +1,12 @@
+{
+	"rules": {
+		"violatedLessThanFive": {
+			"Initial State": "SUCCESS",
+			"Range 1": {
+				"FAIL": [
+					"violatedLessThanFive-Initial State-InvParams.setFoo()|InvParams.setFooConditionally((uint256))"
+				]
+			}
+		}
+	}
+}

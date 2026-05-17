@@ -1,0 +1,19 @@
+{
+	"rules": {
+		"succeedingLessThanFiveParamConditional": {
+			"Initial State": "SUCCESS",
+			"Range 1": {
+				"SUCCESS": [
+					"succeedingLessThanFiveParamConditional-Initial State-InvParams.setFoo()|InvParams.setFooConditionally((uint256))"
+				]
+			},
+			"Range 2": {
+				"SUCCESS": [
+					"succeedingLessThanFiveParamConditional-Initial State-InvParams.setBar(uint256)-InvParams.setFooConditionally((uint256))",
+					"succeedingLessThanFiveParamConditional-Initial State-InvParams.setFoo()-InvParams.setFooConditionally((uint256))",
+					"succeedingLessThanFiveParamConditional-Initial State-InvParams.setFooConditionally((uint256))-InvParams.setFoo()"
+				]
+			}
+		}
+	}
+}

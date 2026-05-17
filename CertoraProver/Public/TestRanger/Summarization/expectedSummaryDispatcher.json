@@ -1,0 +1,12 @@
+{
+	"rules": {
+		"violatedLessThanFive": {
+			"Initial State": "SUCCESS",
+			"Range 1": {
+				"FAIL": [
+					"violatedLessThanFive-Initial State-Summary.setFoo()|Summary.setFooConditionally((uint256))|Summary.unresolvedCall(address)"
+				]
+			}
+		}
+	}
+}

@@ -1,0 +1,21 @@
+{
+	"rules": {
+		"safeCasting": {
+			"FAIL": [
+				"complex(int8,int8)",
+				"narrow(int64)",
+				"noWidth(uint256)"
+			],
+			"SANITY_FAIL": [
+				"vacuous(uint32)"
+			],
+			"SUCCESS": [
+				"should_pass(int8)"
+			],
+			"signed(uint256,uint128)": [
+				"FAIL",
+				"FAIL"
+			]
+		}
+	}
+}

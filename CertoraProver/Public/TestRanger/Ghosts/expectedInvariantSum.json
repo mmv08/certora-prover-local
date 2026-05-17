@@ -1,0 +1,17 @@
+{
+	"rules": {
+		"checkSum": {
+			"Initial State": "SUCCESS",
+			"Range 1": {
+				"SUCCESS": [
+					"checkSum-Initial State-C.set_m(address,address,uint256)"
+				]
+			},
+			"Range 2": {
+				"SUCCESS": [
+					"checkSum-Initial State-C.set_m(address,address,uint256)-C.set_m(address,address,uint256)"
+				]
+			}
+		}
+	}
+}

@@ -1,0 +1,27 @@
+# Local toolchain, caches, downloads, and benchmark output.
+.local-prover/
+
+# CertoraProver build outputs.
+CertoraProver/.gradle/
+CertoraProver/build/
+CertoraProver/*/build/
+CertoraProver/lib/*/build/
+CertoraProver/fried-egg/Cargo.lock
+CertoraProver/fried-egg/target/
+CertoraProver/scripts/Gimli-DWARF-JSONDump/target/
+
+# Safe local Certora output.
+safe-smart-account/.certora_internal/
+safe-smart-account/certora/munged/
+safe-smart-account/emv-*-certora-*/
+
+# Safe/JS generated output if dependencies are installed locally.
+safe-smart-account/node_modules/
+safe-smart-account/build/
+safe-smart-account/typechain-types/
+safe-smart-account/dist/
+
+# Local editor and OS noise.
+.DS_Store
+*.swp
+*.swo

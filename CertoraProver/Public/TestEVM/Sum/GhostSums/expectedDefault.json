@@ -1,0 +1,36 @@
+{
+	"assertMessages": {
+		"basic": "true - C.spec line 28",
+		"havocSumBasic": "(sum address a. ghostAddrToInt256[a]) !=... - C.spec line 85",
+		"havocSumNestedMapping": "(sum bytes4 b, address a. ghostNestedMap... - C.spec line 95",
+		"havocUsumBasic": "(sum address a. unsignedGhost[a]) != ini... - C.spec line 167",
+		"unsignedBasic": "true - C.spec line 134",
+		"unsignedNestedMapping": "true - C.spec line 159",
+		"updateViaHook": "true - C.spec line 79"
+	},
+	"rules": {
+		"basic": "SUCCESS",
+		"envfreeFuncsStaticCheck": {
+			"FAIL": [],
+			"SANITY_FAIL": [],
+			"SUCCESS": [
+				"ghostUpdater(address,int256)",
+				"ghostUpdaterReverts(address,int256)",
+				"updateUnsignedMap(address,uint256)"
+			],
+			"TIMEOUT": [],
+			"UNKNOWN": []
+		},
+		"havocSumBasic": "SUCCESS",
+		"havocSumNestedMapping": "SUCCESS",
+		"havocUsumBasic": "SUCCESS",
+		"nestedMapping": "SUCCESS",
+		"nestedMappingSumOnAllIndices": "SUCCESS",
+		"restoreStateAfterRevert": "SUCCESS",
+		"sumInQuant": "SUCCESS",
+		"unsignedBasic": "SUCCESS",
+		"unsignedNestedMapping": "SUCCESS",
+		"updateViaHook": "SUCCESS",
+		"usumInQuant": "SUCCESS"
+	}
+}

@@ -1,0 +1,12 @@
+{
+	"rules": {
+		"violatedLessThanFive": {
+			"Initial State": "SUCCESS",
+			"Range 1": {
+				"FAIL": [
+					"violatedLessThanFive-Initial State-C.getAndAdd(uint40)|C.setBar()"
+				]
+			}
+		}
+	}
+}

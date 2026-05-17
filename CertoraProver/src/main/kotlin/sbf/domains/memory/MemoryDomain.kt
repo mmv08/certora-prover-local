@@ -1,0 +1,756 @@
+/*
+ *     The Certora Prover
+ *     Copyright (C) 2025  Certora Ltd.
+ *
+ *     This program is free software: you can redistribute it and/or modify
+ *     it under the terms of the GNU General Public License as published by
+ *     the Free Software Foundation, version 3 of the License.
+ *
+ *     This program is distributed in the hope that it will be useful,
+ *     but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *     GNU General Public License for more details.
+ *
+ *     You should have received a copy of the GNU General Public License
+ *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package sbf.domains
+
+import sbf.SolanaConfig
+import sbf.cfg.*
+import sbf.disassembler.*
+import sbf.support.SolanaInternalError
+import log.*
+import org.jetbrains.annotations.TestOnly
+import sbf.callgraph.SolanaFunction
+
+/**
+ * Memory abstract domain to statically partition memory of SBF programs into disjoint memory subregions.
+ *
+ * ## Memory model in SBF ##
+ *
+ * The memory domain models the following memory regions from an SBF program:
+ * - Input: contains the program inputs which is a slice of the permanent storage in the blockchain.
+ *   The Input is essentially a nested struct with pointers to memory owned by SBF loader that is passed to
+ *   the SBF program to have access to account fields.
+ * - Stack: program stack to use local variables
+ * - Heap: temporary memory available to the program
+ * - Read-only Globals: mostly for constant strings.
+ *
+ * Each region is guaranteed to be disjoint from each other. Apart from these memory regions,
+ * an SBF program uses a predefined set of registers: r0,...,r10.
+ *
+ * ## Memory abstract domain ##
+ *
+ * Each memory region is modeled by the memory domain differently. We use a scalar domain to keep track only of the possible
+ * values of the Stack variables and registers.  A pointer domain keeps track of all memory regions but with different precision depending on which region..
+ *
+ * ### Implementation ###
+ *
+ * The memory abstract domain is a reduced product of a scalar domain and a pointer domain.
+ * See ScalarDomain.kt for more documentation about the scalar domain.
+ * See PointerDomain.kt for more documentation about the pointer domain.
+ *
+ * If the scalar domain knows that the content of a register is a known constant then we use that for more precise
+ * pointer arithmetic in the pointer domain.
+ * The scalar domain also communicates to the pointer domain if some constant is identified as a heap/global address.
+ *
+ * Since SBF is not strongly typed so there is no distinction between a number and a pointer.
+ * To deal with this ambiguity, the scalar domain assumes a register or stack slot are numbers until the opposite can be proven
+ * (they are de-referenced in a memory instruction) while the pointer domain assumes that anything can be a pointer.
+ * unless the scalar domain says definitely otherwise.
+ *
+ **/
+
+private val logger = Logger(LoggerTypes.SBF_MEMORY_ANALYSIS)
+private fun dbg(msg: () -> Any) { logger.info(msg)}
+
+class MemoryDomainError(msg: String): SolanaInternalError("MemoryDomain error: $msg")
+
+/**
+ * Configuration options for [MemoryDomain] that should not be set globally via CLI.
+ * Since the memory domain may be executed multiple times (e.g., during CPI lowering
+ * or TAC generation), these options can be selectively enabled or disabled
+ * depending on the specific use case.
+ */
+data class MemoryDomainOpts(
+    // This option to be enabled only for CPI lowering.
+    val useEqualityDomain: Boolean
+)
+
+
+/** Representation of a 256-bit `Pubkey` as four u64s. */
+data class Pubkey(val word0: ULong, val word1: ULong, val word2: ULong, val word3: ULong)
+
+/**
+ * Returns the initial stack offset that `r10` points to at program start.
+ *
+ * Stack layout differs between frame models:
+ * - Dynamic frames: Stack grows downward (toward lower addresses).
+ *   r10 starts at the end of the stack region, and the first frame allocation happens explicitly in the code.
+ *   However, we start from 0 to get more readable offsets.
+ * - Static frames: Stack grows upward (toward higher addresses). r10 starts at 4096,
+ *   simulating that one frame has already been allocated.
+*/
+fun getInitialStackOffset(useDynamicFrames: Boolean): Long {
+    return if (useDynamicFrames) {
+        DYNAMIC_FRAME_INITIAL_OFFSET
+    } else {
+        STATIC_FRAME_INITIAL_OFFSET
+    }
+}
+
+private const val DYNAMIC_FRAME_INITIAL_OFFSET = 0L
+private val STATIC_FRAME_INITIAL_OFFSET = SBF_STACK_FRAME_SIZE
+
+
+class MemoryDomain<TNum: INumValue<TNum>, TOffset: IOffset<TOffset>, Flags: IPTANodeFlags<Flags>> private constructor(
+    private val scalars: MemoryScalarDom<TNum, TOffset>,
+    private val ptaGraph: PTAGraph<TNum, TOffset, Flags>,
+    private val memcmpPreds: MemEqualityPredicateDomain<Flags>,
+    private val opts: MemoryDomainOpts,
+    private val globalState: GlobalState
+    ) : MutableAbstractDomain<MemoryDomain<TNum, TOffset, Flags>>, ScalarValueProvider<TNum, TOffset> {
+
+    constructor(nodeAllocator: PTANodeAllocator<Flags>,
+                sbfTypeFac: ISbfTypeFactory<TNum, TOffset>,
+                opts: MemoryDomainOpts,
+                globalState: GlobalState,
+                initPreconditions: Boolean = false
+    ) : this(MemoryScalarDom(sbfTypeFac, globalState, initPreconditions),
+             PTAGraph(nodeAllocator, sbfTypeFac, globalState, initPreconditions),
+             MemEqualityPredicateDomain(globalState = globalState),
+             opts,
+             globalState
+    )
+
+    /**
+     *  Check that the subdomains are consistent about the common facts that they infer.
+     *  Currently, we only check that all registers point to the same (modulo some precision differences) stack offsets.
+     **/
+    private fun checkConsistencyBetweenSubdomains(msg:String) {
+        if (!SolanaConfig.SanityChecks.get()) {
+            return
+        }
+        if (isBottom()) {
+            return
+        }
+
+        val scalars = getScalars()
+        val ptaGraph = getPTAGraph()
+        for (v in SbfRegister.entries) {
+            val reg = Value.Reg(v)
+            val type = scalars.getAsScalarValue(reg).type()
+            val isStackScalar = type is SbfType.PointerType.Stack<TNum, TOffset>
+
+            val c = ptaGraph.getRegCell(reg)
+                ?: // it is possible that scalars say stack but ptaGraph doesn't know yet because the pointer has not
+                // been de-referenced.
+                continue
+
+            val isStackGraph = c.getNode() == ptaGraph.getStack()
+            if (isStackGraph && isStackScalar) {
+                check(type is SbfType.PointerType.Stack<TNum, TOffset>)
+                val scalarOffset = type.offset
+                val pointerOffset = c.getOffset()
+                if (scalarOffset.toLongOrNull() != pointerOffset.toLongOrNull()) {
+                    throw MemoryDomainError(
+                        "$msg: Scalars and PTAGraph should agree on $reg (1).\n" +
+                            "Scalars=$scalars\nPTAGraph=$ptaGraph"
+                    )
+                }
+            } else if (!isStackGraph && isStackScalar) {
+                // if scalars says stack then ptaGraph says also stack because it shouldn't be less precise
+                throw MemoryDomainError(
+                    "$msg: Scalars and PTAGraph should agree on $reg (2).\n" +
+                        "Scalars=$scalars\nPTAGraph=$ptaGraph"
+                )
+            } else if (isStackGraph) {
+                if (!type.isTop()) { // ptaGraph can be more precise than scalars
+                    throw MemoryDomainError(
+                        "$msg: Scalars and PTAGraph should agree on $reg (3).\n" +
+                            "Scalars=$scalars\nPTAGraph=$ptaGraph"
+                    )
+                }
+            }
+        }
+    }
+
+    override fun deepCopy(): MemoryDomain<TNum, TOffset, Flags> {
+        return if (isBottom()) {
+            val res = MemoryDomain(ptaGraph.nodeAllocator, scalars.getTypeFac(), opts, globalState)
+            res.apply { setToBottom() }
+        } else {
+            MemoryDomain(scalars.deepCopy(), ptaGraph.copy(), memcmpPreds.deepCopy(), opts, globalState)
+        }
+    }
+
+    private fun deepCopyOnlyScalars(): MemoryDomain<TNum, TOffset, Flags> {
+        return if (isBottom()) {
+            val res = MemoryDomain(ptaGraph.nodeAllocator, scalars.getTypeFac(), opts, globalState)
+            res.apply { setToBottom() }
+        } else {
+            MemoryDomain(scalars.deepCopy(), ptaGraph, memcmpPreds.deepCopy(), opts, globalState)
+        }
+    }
+
+
+    companion object {
+        fun <TNum: INumValue<TNum>, TOffset: IOffset<TOffset>, Flags: IPTANodeFlags<Flags>> initPreconditions(
+            nodeAllocator: PTANodeAllocator<Flags>,
+            sbfTypeFac: ISbfTypeFactory<TNum, TOffset>,
+            opts: MemoryDomainOpts,
+            globalState: GlobalState
+        ): MemoryDomain<TNum, TOffset, Flags> {
+            return MemoryDomain(nodeAllocator, sbfTypeFac, opts, globalState, initPreconditions = true)
+        }
+
+        fun <TNum: INumValue<TNum>, TOffset: IOffset<TOffset>, Flags: IPTANodeFlags<Flags>> makeBottom(
+            nodeAllocator: PTANodeAllocator<Flags>,
+            sbfTypeFac: ISbfTypeFactory<TNum, TOffset>,
+            opts: MemoryDomainOpts,
+            globalState: GlobalState
+        ): MemoryDomain<TNum, TOffset, Flags> {
+            val res = MemoryDomain(nodeAllocator, sbfTypeFac, opts, globalState)
+            return res.apply { setToBottom() }
+        }
+
+        fun <TNum: INumValue<TNum>, TOffset: IOffset<TOffset>, Flags: IPTANodeFlags<Flags>> makeTop(
+            nodeAllocator: PTANodeAllocator<Flags>,
+            sbfTypeFac: ISbfTypeFactory<TNum, TOffset>,
+            opts: MemoryDomainOpts,
+            globalState: GlobalState
+        ): MemoryDomain<TNum, TOffset, Flags> {
+            return MemoryDomain(nodeAllocator, sbfTypeFac, opts, globalState)
+        }
+    }
+
+
+
+    override fun isBottom(): Boolean {
+        return scalars.isBottom()
+    }
+
+    override fun isTop(): Boolean {
+        // REVISIT: we don't consider ptaGraph
+        return scalars.isTop()
+    }
+
+    override fun setToBottom() {
+        scalars.setToBottom()
+        ptaGraph.reset()
+        memcmpPreds.setToBottom()
+    }
+
+    override fun forget(reg: Value.Reg) {
+        if (!isBottom()) {
+            scalars.forget(reg)
+            ptaGraph.forget(reg)
+            if (opts.useEqualityDomain) {
+                memcmpPreds.forget(reg)
+            }
+        }
+    }
+
+    override fun forget(regs: Iterable<Value.Reg>): MemoryDomain<TNum, TOffset, Flags> {
+        if (isBottom()) {
+            return deepCopy()
+        }
+
+        val outScalars = scalars.forget(regs)
+        val outMemcmpPreds =  if (opts.useEqualityDomain) {
+            memcmpPreds.forget(regs)
+        } else {
+            memcmpPreds.deepCopy()
+        }
+        val outG = ptaGraph.forget(regs)
+        return MemoryDomain(outScalars, outG, outMemcmpPreds, opts, globalState)
+    }
+
+    private fun joinOrWiden(other: MemoryDomain<TNum, TOffset, Flags>, isJoin: Boolean,
+                            left: Label?, right: Label?): MemoryDomain<TNum, TOffset, Flags> {
+        if (isBottom()) {
+            return other.deepCopy()
+        } else if (other.isBottom()) {
+            return deepCopy()
+        } else {
+            val outScalars =
+                    if (isJoin) {
+                        scalars.join(other.scalars, left, right)
+                    } else {
+                        scalars.widen(other.scalars, left)
+                    }
+            val outPtaGraph = if (isJoin) {
+                        ptaGraph.join(other.ptaGraph, scalars, other.scalars, outScalars, left, right)
+                    } else {
+                        ptaGraph.widen(other.ptaGraph, scalars, other.scalars, outScalars, left, right)
+                    }
+            val outMemcmpPreds = if (isJoin) {
+                        memcmpPreds.join(other.memcmpPreds, left, right)
+                    } else {
+                        memcmpPreds.widen(other.memcmpPreds, left)
+                    }
+
+            return MemoryDomain(outScalars, outPtaGraph, outMemcmpPreds, opts, globalState)
+        }
+    }
+
+    override fun pseudoCanonicalize(
+        other: MemoryDomain<TNum, TOffset, Flags>
+    ): MemoryDomain<TNum, TOffset, Flags> {
+        return if (!isBottom() && !other.isBottom()) {
+            MemoryDomain(
+                scalars.pseudoCanonicalize(other.scalars),
+                ptaGraph.pseudoCanonicalize(other.ptaGraph),
+                memcmpPreds.pseudoCanonicalize(other.memcmpPreds),
+                opts,
+                globalState
+            )
+        } else {
+            this.deepCopy()
+        }
+    }
+
+    override fun join(other: MemoryDomain<TNum, TOffset, Flags>, left: Label?, right: Label?): MemoryDomain<TNum, TOffset, Flags> {
+        return joinOrWiden(other, true, left, right)
+    }
+
+    override fun widen(other: MemoryDomain<TNum, TOffset, Flags>, b: Label?): MemoryDomain<TNum, TOffset, Flags> {
+        return joinOrWiden(other, false, b, null)
+    }
+
+    override fun lessOrEqual(other: MemoryDomain<TNum, TOffset, Flags>, left: Label?, right: Label?): Boolean {
+        return if (other.isTop() || isBottom()) {
+            true
+        } else if (other.isBottom() || isTop()) {
+            false
+        } else {
+                scalars.lessOrEqual(other.scalars, left, right) &&
+                ptaGraph.lessOrEqual(other.ptaGraph, left, right) &&
+                memcmpPreds.lessOrEqual(other.memcmpPreds)
+        }
+    }
+
+    fun getPTAGraph(): PTAGraph<TNum, TOffset, Flags> = ptaGraph
+
+    @TestOnly fun getScalars() = scalars
+
+    private fun analyzeUn(locInst: LocatedSbfInstruction) {
+        check(!isBottom()) {"called analyzeUn on bottom in memory domain"}
+        val stmt = locInst.inst
+        check(stmt is SbfInstruction.Un)
+        scalars.analyze(locInst)
+        if (scalars.isBottom()) {
+            setToBottom()
+        } else {
+            ptaGraph.doUn(locInst)
+        }
+    }
+
+    /**
+     * Reduction from the scalar domain to the pointer domain.
+     *
+     * The scalar domain keeps a set of offsets in case of stack pointers while
+     * the pointer domain only keeps one offset per stack pointer.
+     */
+    fun reductionFromScalarsToPtaGraph(locInst: LocatedSbfInstruction) {
+        if (isBottom()) {
+            return
+        }
+
+        val readRegs = locInst.inst.readRegisters
+        readRegs.forEach { reg ->
+            val offsets = (scalars.getAsScalarValue(reg).type() as? SbfType.PointerType.Stack<TNum, TOffset>)?.offset?.toLongList()
+            if (!offsets.isNullOrEmpty()) {
+                // Scalar domain knows that `reg` points to some offset(s) in the stack
+                // but the Pointer domain does not know about `reg` or the stack offset(s)
+                val c = ptaGraph.getRegCell(reg)
+                if (c == null) {
+                    ptaGraph.setRegCell(reg, ptaGraph.getStack().createSymCell(PTASymOffset(offsets)))
+                } else if (!c.isConcrete()) {
+                    ptaGraph.setRegCell(reg, c.getNode().createSymCell(PTASymOffset(offsets)))
+                }
+            }
+        }
+    }
+
+    /**
+     * Set the value of [reg] to an arbitrary number in the scalar domain.
+     * Return true if the scalar value of [reg] has been updated.
+     **/
+    private fun refineToNum(reg: Value.Reg): Boolean {
+        val oldVal = scalars.getAsScalarValue(reg)
+        if (oldVal.type() is SbfType.PointerType.Global<TNum, TOffset>) {
+            // we don't touch a global variable
+            return false
+        }
+        val newType = scalars.getTypeFac().anyNum()
+        return if (!oldVal.type().lessOrEqual(newType)) {
+            // newType is strictly more precise
+            scalars.setScalarValue(reg, ScalarValue(newType))
+            true
+        } else {
+            false
+        }
+    }
+
+    /**
+     * Reduction from the pointer domain to the scalar domain.
+     *
+     * The pointer domain might know that the content of some (non-stack) memory location contains a number.
+     * Recall that the scalar domain only knows about registers and stack.
+     */
+    private fun reductionFromPtaGraphToScalars(b: SbfBasicBlock, locInst: LocatedSbfInstruction, reg: Value) {
+        if (isBottom()) {
+            return
+        }
+
+        if (reg is Value.Reg) {
+            val x = ptaGraph.getRegCell(reg)
+            if (x != null && x.isConcrete()) {
+                val c = x.concretize()
+                if (c.getNode().mustBeInteger()) {
+                    val change = refineToNum(reg)
+                    if (change) {
+                        val topNum =  scalars.getTypeFac().anyNum().concretize()
+                        check(topNum != null) {"concretize on anyNum cannot be null"}
+                        /// HACK: changing metadata serves here as caching the reduction.
+                        val newMetadata = locInst.inst.metaData.plus(SbfMeta.REG_TYPE to  (reg to topNum))
+                        val newInst = locInst.inst.copyInst(metadata = newMetadata)
+                        (b as MutableSbfBasicBlock).replaceInstruction(locInst.pos, newInst)
+                    }
+                    return
+                }
+            }
+
+            /// If the analysis previously determined that `reg` is a number then we keep using that fact,
+            /// even if the pointer analysis lost precision and cannot infer that fact anymore.
+            locInst.inst.metaData.getVal(SbfMeta.REG_TYPE)?.let { (refinedReg, type) ->
+                if (refinedReg == reg && type is SbfRegisterType.NumType) {
+                    refineToNum(reg)
+                }
+            }
+        }
+    }
+
+    private fun analyzeBin(b: SbfBasicBlock, locInst: LocatedSbfInstruction) {
+        check(!isBottom()) {"called analyzeBin on bottom in memory domain"}
+        val stmt = locInst.inst
+        check(stmt is SbfInstruction.Bin)
+
+        val src = stmt.v
+        val dst = stmt.dst
+
+        reductionFromPtaGraphToScalars(b, locInst, src)
+        if (stmt.op != BinOp.MOV) {
+            reductionFromPtaGraphToScalars(b, locInst, dst)
+        }
+
+        // @dstType must be obtained before the transfer function on the scalar domain takes place
+        // since @dst can be overwritten to top.
+        val dstType = scalars.getAsScalarValue(dst).type()
+        scalars.analyze(locInst)
+        if (scalars.isBottom()) {
+            setToBottom()
+        } else  {
+            val srcType = scalars.getAsScalarValue(src).type()
+            ptaGraph.doBin(locInst, stmt.op, dst, src, dstType, srcType)
+        }
+    }
+
+    private fun analyzeCall(locInst: LocatedSbfInstruction) {
+        check(!isBottom()) {"called analyzeCall on bottom in memory domain"}
+        scalars.analyze(locInst)
+        if (scalars.isBottom()) {
+            setToBottom()
+        } else {
+            val inst = locInst.inst
+            check(inst is SbfInstruction.Call)
+            val solFunction = SolanaFunction.from(inst.name)
+            if (solFunction != null) {
+                when (solFunction) {
+                    SolanaFunction.SOL_MEMCMP,
+                    SolanaFunction.SOL_MEMCPY,
+                    SolanaFunction.SOL_MEMCPY_ZEXT,
+                    SolanaFunction.SOL_MEMCPY_TRUNC,
+                    SolanaFunction.SOL_MEMMOVE,
+                    SolanaFunction.SOL_MEMSET ->
+                        reductionFromScalarsToPtaGraph(locInst)
+                    else -> {}
+                }
+            }
+            ptaGraph.doCall(locInst, scalars)
+        }
+    }
+
+    private fun analyzeAssume(locInst: LocatedSbfInstruction) {
+        check(!isBottom()) {"called analyzeAssume on bottom in memory domain"}
+        scalars.analyze(locInst)
+        if (scalars.isBottom()) {
+            setToBottom()
+        }
+    }
+
+    private fun analyzeAssert(locInst: LocatedSbfInstruction) {
+        check(!isBottom()) {"called analyzeAssert on bottom in memory domain"}
+        scalars.analyze(locInst)
+        if (scalars.isBottom()) {
+            setToBottom()
+        }
+    }
+
+    private fun analyzeHavoc(locInst: LocatedSbfInstruction) {
+        val stmt = locInst.inst
+        check(stmt is SbfInstruction.Havoc)
+        scalars.analyze(locInst)
+        if (!isBottom()) {
+            ptaGraph.forget(stmt.dst)
+        }
+    }
+
+    private fun analyzeSelect(b: SbfBasicBlock, locInst: LocatedSbfInstruction) {
+        check(!isBottom()) {"called analyzeSelect on bottom in memory domain"}
+        val inst = locInst.inst
+        check(inst is SbfInstruction.Select)
+
+        reductionFromPtaGraphToScalars(b, locInst, inst.trueVal)
+        reductionFromPtaGraphToScalars(b, locInst, inst.falseVal)
+
+        scalars.analyze(locInst)
+        if (scalars.isBottom()) {
+            setToBottom()
+        } else {
+            val stmt = locInst.inst
+            check(stmt is SbfInstruction.Select)
+            ptaGraph.doSelect(locInst, scalars)
+        }
+    }
+
+    /**
+     * Transfer function for load and store.
+     *
+     * The function `reductionFromScalarsToPtaGraph` reconstructs PTA cells from scalar information (for stack).
+     *
+     * Moreover, PTA transfer functions `doLoad` and `doStore` take the scalar value of the base register as a parameter.
+     * This parameter is used to do further reduction by reconstructing PTA cells from globals/heap locations.
+     *
+     * To improve the design, we should do that second reduction also here so that when `doLoad` and `doStore` are called,
+     * all the cells have been reconstructed.
+     */
+    private fun analyzeMem(locInst: LocatedSbfInstruction) {
+        check(!isBottom()) {"called analyzeMem on bottom in memory domain"}
+        val stmt = locInst.inst
+        check(stmt is SbfInstruction.Mem) {"Memory domain expects a memory instruction instead of $stmt"}
+
+
+        // This reduction must happen before the scalar transfer function because for load
+        // instructions the base register and the lhs can be the same register.
+        reductionFromScalarsToPtaGraph(locInst)
+
+        val base = stmt.access.base
+
+        // In the case of a load instruction where base register and lhs are the same register, we need to remember
+        // the scalar value of the base before it might have been overwritten.
+        val baseType = scalars.getAsScalarValueWithNumToPtrCast(base).type()
+
+        scalars.analyze(locInst)
+
+        if (scalars.isBottom()) {
+            setToBottom()
+        } else  {
+            check(!baseType.isBottom()) { "Unexpected bottom scalar value at $stmt" }
+            val isLoad = stmt.isLoad
+            if (isLoad) {
+                ptaGraph.doLoad(locInst, base, baseType, scalars)
+            } else {
+                val value = stmt.value
+                val valueType = scalars.getAsScalarValue(value).type()
+                ptaGraph.doStore(locInst, base, value, baseType, valueType)
+            }
+        }
+    }
+
+    /** Return true if the pointer analysis will model all [b] instructions as non-op **/
+    private fun isNonOpForPTA(b: SbfBasicBlock) : Boolean {
+        return b.getInstructions().all { it is SbfInstruction.Assume ||
+            (it is SbfInstruction.Select && it.trueVal is Value.Imm && it.falseVal is Value.Imm) ||
+             it is SbfInstruction.Jump ||
+             it is SbfInstruction.Exit}
+    }
+
+    private fun analyze(b: SbfBasicBlock, locInst: LocatedSbfInstruction) {
+        val inst = locInst.inst
+        dbg { "$inst\n" }
+        if (!isBottom()) {
+            if (opts.useEqualityDomain) {
+                memcmpPreds.analyze(locInst, this)
+            }
+
+            when (inst) {
+                is SbfInstruction.Un -> analyzeUn(locInst)
+                is SbfInstruction.Bin -> analyzeBin(b, locInst)
+                is SbfInstruction.Call -> analyzeCall(locInst)
+                is SbfInstruction.CallReg-> {
+                    if (!SolanaConfig.SkipCallRegInst.get()) {
+                        throw MemoryDomainError("Memory domain does not support $inst")
+                    }
+                }
+                is SbfInstruction.Select -> analyzeSelect(b, locInst)
+                is SbfInstruction.Havoc -> analyzeHavoc(locInst)
+                is SbfInstruction.Jump.ConditionalJump -> {}
+                is SbfInstruction.Assume -> analyzeAssume(locInst)
+                is SbfInstruction.Assert -> analyzeAssert(locInst)
+                is SbfInstruction.Mem -> analyzeMem(locInst)
+                is SbfInstruction.Jump.UnconditionalJump -> {}
+                is SbfInstruction.Exit -> {}
+                is SbfInstruction.Debug -> {}
+            }
+        }
+        dbg {"$this\n"}
+    }
+
+    override fun analyze(
+        b: SbfBasicBlock,
+        listener: InstructionListener<MemoryDomain<TNum, TOffset, Flags>>
+    ): MemoryDomain<TNum, TOffset, Flags> {
+
+
+        dbg { "=== Memory Domain analyzing ${b.getLabel()} ===\n$this\n" }
+        if (listener is DefaultInstructionListener) {
+            if (isBottom()) {
+                return makeBottom(ptaGraph.nodeAllocator, scalars.getTypeFac(), opts, globalState)
+            }
+            val out = if (isNonOpForPTA(b)) {
+                this.deepCopyOnlyScalars()
+            } else {
+                this.deepCopy()
+            }
+
+            for (locInst in b.getLocatedInstructions()) {
+                out.checkConsistencyBetweenSubdomains("Before $locInst")
+                out.analyze(b, locInst)
+                if (out.isBottom()) {
+                    break
+                }
+            }
+            return out
+        } else {
+            val out = if (isNonOpForPTA(b)) {
+                this.deepCopyOnlyScalars()
+            } else {
+                this.deepCopy()
+            }
+            for (locInst in b.getLocatedInstructions()) {
+                listener.instructionEventBefore(locInst, out)
+                out.checkConsistencyBetweenSubdomains("Before $locInst")
+                out.analyze(b, locInst)
+                listener.instructionEventAfter(locInst, out)
+            }
+            return out
+        }
+    }
+
+    override fun getAsScalarValue(value: Value) =
+        getScalars().getAsScalarValue(value)
+
+    override fun getStackContent(offset: Long, width: Byte) =
+        getScalars().getStackContent(offset, width)
+
+    override fun mayStackBeInitialized(offset: Long, size: ULong)=
+        getScalars().mayStackBeInitialized(offset, size)
+
+    override fun getTypeFac() = scalars.getTypeFac()
+
+    /** External API for TAC encoding **/
+    fun getRegCell(reg: Value.Reg): PTASymCell<Flags>? {
+        val scalarVal = getScalars().getAsScalarValue(reg)
+        return getPTAGraph().getRegCell(reg, scalarVal.type(), locInst = null)
+    }
+
+    /**
+     * Return a [Pubkey] stored at `*([reg] + [offset])`, or null if the domain cannot be sure.
+     */
+    fun getPubkey(reg: Value.Reg, offset: Long): Pubkey? {
+        return getPubkeyFromMemEqDomain(reg, offset)
+            ?: getPubkeyFromPtrDomain(reg, offset)
+    }
+
+    /**
+     * Use the [MemEqualityPredicateDomain] to get a [Pubkey] stored at `*([reg] + [offset])`.
+     *
+     * Return `null` if the domain cannot know that there is a [Pubkey] stored there.
+     */
+    private fun getPubkeyFromMemEqDomain(
+        reg: Value.Reg,
+        offset: Long
+    ): Pubkey ? =
+        getPubkey(reg) { c, i ->
+            // size = 32 because that's the size of Pubkey in bytes
+            // stride = 8 because the Pubkey was recovered by [MemoryEqualityDomain] from either
+            // (1) load instructions of 8 bytes or through (2) `memcmp` instructions
+            val pred = memcmpPreds.get(
+                c.getNode(),
+                start = c.getOffset().v + offset,
+                stride = 8,
+                size = 32
+            ) ?: return@getPubkey null
+            val (value, isEqual) = pred.values[8L * i] ?: return@getPubkey null
+            if (!isEqual) {
+                null
+            } else {
+                value.toULong()
+            }
+        }
+
+    /**
+     * Use the [PTAGraph] (pointer domain) to get a [Pubkey] stored at `*([reg] + [offset])`.
+     *
+     * Return `null` if the domain cannot know that there is a [Pubkey] stored there.
+     */
+    private fun getPubkeyFromPtrDomain(
+        reg: Value.Reg,
+        offset: Long,
+    ): Pubkey? =
+        getPubkey(reg) { c, i ->
+            if (!c.getNode().isExactNode()) {
+                return@getPubkey null
+            }
+            val startOffset = c.getOffset() + offset
+            val field = PTAField(startOffset + (8 * i), 8)
+            val chunkCell = c.getNode().getSucc(field) ?: return@getPubkey null
+            val chunkNode = chunkCell.getNode()
+            if (!chunkNode.mustBeInteger()) {
+                return@getPubkey null
+            }
+            chunkNode.flags.getInteger().toLongOrNull()?.toULong()
+        }
+
+
+    private fun getPubkey(
+        reg: Value.Reg,
+        wordExtractor: (c: PTACell<Flags>, index: Int) -> ULong?
+    ): Pubkey? {
+        val sc = getRegCell(reg) ?: return null
+        if (!sc.isConcrete()) {
+            return null
+        }
+        val c = sc.concretize()
+        val words = mutableListOf<ULong>()
+        for (i in 0 until 4) {
+            val word = wordExtractor(c, i) ?: return null
+            words.add(word)
+        }
+        return Pubkey(words[0], words[1], words[2], words[3])
+    }
+
+    override fun toString(): String {
+        return if (isBottom()) {
+            "bottom"
+        } else if (isTop()) {
+            "top"
+        } else {
+            "Scalars=$scalars\nPTA=$ptaGraph\nMemcmpPreds=$memcmpPreds"
+        }
+    }
+}
