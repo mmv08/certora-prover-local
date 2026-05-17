@@ -1,27 +1,37 @@
 # Local Certora Prover Notes
 
-These notes capture the non-obvious pieces needed to run the open-source `CertoraProver` checkout locally against `safe-smart-account`. They intentionally skip the ordinary dependency bootstrap steps.
+These notes capture the non-obvious pieces needed to build the open-source
+`CertoraProver` checkout locally and run it against `safe-smart-account`
+without submitting to Certora cloud.
+
+This checkout was reproduced on:
+
+```text
+/Users/mmvs/projects/certora-prover-local
+```
 
 ## Reusable Environment
 
-Use the local environment helper before building or running:
+Use the generated local environment helper before building or running:
 
 ```sh
-. /home/mmv/projects/certora-experiment/.local-prover/env.sh
+. /Users/mmvs/projects/certora-prover-local/.local-prover/env.sh
 ```
 
-The important part is not just `PATH`. `CERTORA` must point at the local prover install output:
+The important variable is:
 
 ```sh
-CERTORA=/home/mmv/projects/certora-experiment/.local-prover/certora
+CERTORA=/Users/mmvs/projects/certora-prover-local/.local-prover/certora
 ```
 
-That one variable has two roles:
+It has two roles:
 
-- Gradle copies `emv.jar`, `certoraRun.py`, `tac_optimizer`, and `certora_jars/*` there during `assemble`.
-- `certoraRun.py` treats the presence of `$CERTORA/emv.jar` as the local prover installation.
+- Gradle copies `emv.jar`, `certoraRun.py`, `tac_optimizer`, and
+  `certora_jars/*` there during `assemble`.
+- `certoraRun.py` treats the presence of `$CERTORA/emv.jar` as a local prover
+  installation.
 
-For this setup, the expected build outputs are:
+The local build produced these expected files:
 
 ```text
 $CERTORA/emv.jar
@@ -30,110 +40,147 @@ $CERTORA/tac_optimizer
 $CERTORA/certora_jars/Typechecker.jar
 ```
 
-The environment helper does not put the Python venv on `PATH`. For repeatable local runs, use the venv interpreter explicitly:
+The venv Python is intentionally used directly rather than relying on shell
+activation:
 
 ```sh
-/home/mmv/projects/certora-experiment/.local-prover/venvs/certora-prover/bin/python
+/Users/mmvs/projects/certora-prover-local/.local-prover/venvs/certora-prover/bin/python
 ```
 
-## Gradle And Rust Build Quirks
+The local `env.sh` also exports:
 
-The repo wrapper points at Gradle 7.2, but the repo config asks for Java 19 bytecode. Use a newer local Gradle 7.6.x instead; Gradle's Java 19 support starts at 7.6.
+```sh
+JAVA_HOME=/Users/mmvs/projects/certora-prover-local/.local-prover/jdk
+GRADLE_USER_HOME=/Users/mmvs/projects/certora-prover-local/.local-prover/gradle-cache
+CARGO_HOME=/Users/mmvs/projects/certora-prover-local/.local-prover/cargo
+RUSTUP_HOME=/Users/mmvs/projects/certora-prover-local/.local-prover/rustup
+XDG_CACHE_HOME=/Users/mmvs/projects/certora-prover-local/.local-prover/cache/xdg
+PIP_CACHE_DIR=/Users/mmvs/projects/certora-prover-local/.local-prover/cache/pip
+TMPDIR=/Users/mmvs/projects/certora-prover-local/.local-prover/tmp
+JAVA_TOOL_OPTIONS=-Djava.awt.headless=true
+```
 
-Always set `GRADLE_USER_HOME` to the workspace-local cache. Without that, Gradle tried to initialize native services from the default home location and failed before the build with:
+The `JAVA_TOOL_OPTIONS` setting is required in this Codex/macOS app context.
+Without it, the local prover jar aborted with `SIGABRT` while initializing
+AWT/AppKit (`RegisterApplication`) before proof results were written.
+
+## Toolchain Commands Used
+
+The local install used release archives under `.local-prover/downloads` and
+expanded them under `.local-prover`:
+
+```sh
+mkdir -p .local-prover/downloads .local-prover/bin .local-prover/tmp \
+  .local-prover/cache .local-prover/solvers .local-prover/jdks \
+  .local-prover/venvs .local-prover/gradle-cache .local-prover/certora \
+  .local-prover/cargo .local-prover/rustup
+
+curl -fL -o .local-prover/downloads/temurin-jdk19-macos-aarch64.tar.gz \
+  'https://github.com/adoptium/temurin19-binaries/releases/download/jdk-19.0.2%2B7/OpenJDK19U-jdk_aarch64_mac_hotspot_19.0.2_7.tar.gz'
+curl -fL -o .local-prover/downloads/gradle-7.6.4-bin.zip \
+  'https://services.gradle.org/distributions/gradle-7.6.4-bin.zip'
+curl -fL -o .local-prover/downloads/z3-4.16.0-arm64-osx.zip \
+  'https://github.com/Z3Prover/z3/releases/download/z3-4.16.0/z3-4.16.0-arm64-osx-15.7.3.zip'
+curl -fL -o .local-prover/downloads/cvc5-macos-arm64.zip \
+  'https://github.com/cvc5/cvc5/releases/download/cvc5-1.3.4/cvc5-macOS-arm64-static.zip'
+curl -fL -o .local-prover/downloads/time-1.9.tar.gz \
+  'https://ftp.gnu.org/gnu/time/time-1.9.tar.gz'
+```
+
+`time-1.9` was built locally because macOS `/usr/bin/time` does not support
+`-v`:
 
 ```text
-Could not initialize native services.
-Failed to load native library 'libnative-platform.so' for Linux amd64.
+/usr/bin/time: illegal option -- v
 ```
 
-Do not set a global `CARGO_TARGET_DIR` for the prover build. The Gradle tasks for `fried-egg` and `scripts/Gimli-DWARF-JSONDump` declare and copy outputs from each Rust subproject's default `target/release` directory. Redirecting Cargo target output elsewhere can make Gradle miss `tac_optimizer` or `Gimli-DWARF-JSONDump`.
-
-The build command used was:
+Python dependencies:
 
 ```sh
-cd /home/mmv/projects/certora-experiment/CertoraProver
+python3 -m venv .local-prover/venvs/certora-prover
+.local-prover/venvs/certora-prover/bin/python -m pip install --upgrade pip setuptools wheel
+.local-prover/venvs/certora-prover/bin/python -m pip install -r CertoraProver/scripts/certora_cli_requirements.txt
+```
+
+`solc-select` was installed user-globally. Homebrew Python 3.14 enforces PEP
+668, so the user install required the Homebrew override while still using
+`--user`:
+
+```sh
+python3 -m pip install --user --break-system-packages --upgrade solc-select
+solc-select install 0.7.6
+solc-select use 0.7.6
+```
+
+On Apple Silicon, Solidity `0.7.6` is Intel-only. Rosetta was installed:
+
+```sh
+softwareupdate --install-rosetta --agree-to-license
+```
+
+`solc-select` detects Rosetta by calling `pgrep oahd`, but process-list access
+is denied in this sandbox. The repo-local `.local-prover/bin/solc7.6` shim
+therefore executes the installed compiler directly with `arch -x86_64` on
+Darwin arm64, and falls back to `SOLC_VERSION=0.7.6 exec solc "$@"` elsewhere.
+
+Rust was installed with local homes:
+
+```sh
+export CARGO_HOME=/Users/mmvs/projects/certora-prover-local/.local-prover/cargo
+export RUSTUP_HOME=/Users/mmvs/projects/certora-prover-local/.local-prover/rustup
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o .local-prover/downloads/rustup-init.sh
+sh .local-prover/downloads/rustup-init.sh -y --no-modify-path --default-toolchain stable --profile minimal
+cargo install rustfilt --locked || cargo install rustfilt
+```
+
+## Build Commands
+
+The repo Gradle wrapper points at Gradle 7.2, which is too old for this build's
+Java 19 bytecode settings. Use the local Gradle 7.6.x install:
+
+```sh
+. /Users/mmvs/projects/certora-prover-local/.local-prover/env.sh
+cd /Users/mmvs/projects/certora-prover-local/CertoraProver
 gradle --no-daemon assemble
 ```
 
-## Forcing A Local Prover Run
-
-Pass the jar explicitly when running Safe specs:
-
-```sh
---jar "$CERTORA/emv.jar"
-```
-
-This makes the local Java invocation explicit and avoids accidentally going down the cloud submission path if `CERTORA` or `PATH` is wrong.
-
-The local prover command printed by `certoraRun.py` should look like:
+Result:
 
 ```text
-java -jar /home/mmv/projects/certora-experiment/.local-prover/certora/emv.jar ...
+BUILD SUCCESSFUL in 4m 30s
 ```
 
-## Safe-Specific Source Preparation
+Keep `GRADLE_USER_HOME` workspace-local. Do not set a global
+`CARGO_TARGET_DIR` for the prover build; Gradle expects the Rust helper
+outputs in each subproject's default `target/release` directory.
 
-The Safe harness imports from `certora/munged`, not directly from `contracts`. Generate that directory first:
+## Safe Preparation And Smoke Run
+
+Generate the Safe munged sources first:
 
 ```sh
-cd /home/mmv/projects/certora-experiment/safe-smart-account
-make -C certora munged
+make -C /Users/mmvs/projects/certora-prover-local/safe-smart-account/certora munged
 ```
 
-This applies `certora/applyHarness.patch` to a copied contracts tree. The directory is ignored by the Safe repo, but the prover run needs it.
-
-## solc-select And solc7.6
-
-`solc-select` exposes a `solc` wrapper, while the Safe Certora configs use:
-
-```json
-"solc": "solc7.6"
-```
-
-The local setup therefore includes this shim at `.local-prover/bin/solc7.6`:
+Smoke command:
 
 ```sh
-SOLC_VERSION=0.7.6 exec solc "$@"
-```
-
-Keep `.local-prover/bin` before the user-global `solc-select` bin directory in `PATH`. That lets the Safe config keep using `solc7.6`, while `solc-select` still owns the actual compiler binary and version selection.
-
-## Solver Selection
-
-`certora/conf/setup.conf` does not pin a solver. With the default local prover settings, the run also tried optional `yices-smt2`; because Yices was not installed, the report included `solverException_unknownSolver_*.txt`, but the main rule still proved successfully through the installed solver path.
-
-For a cleaner smoke run, pin Z3 from the CLI:
-
-```sh
---prover_args "-s z3"
-```
-
-The config also has:
-
-```json
-"rule_sanity": "basic"
-```
-
-That adds a generated `rule_not_vacuous` check. Seeing a "Violated" line for `setupThresholdZeroAndSetsPositiveThreshold-rule_not_vacuous` is expected for this sanity witness; the actual rule result is in `Reports/output.json`.
-
-## Smoke Run Used
-
-From `safe-smart-account`:
-
-```sh
-/home/mmv/projects/certora-experiment/.local-prover/venvs/certora-prover/bin/python "$CERTORA/certoraRun.py" \
+cd /Users/mmvs/projects/certora-prover-local/safe-smart-account
+. ../.local-prover/env.sh
+../.local-prover/venvs/certora-prover/bin/python "$CERTORA/certoraRun.py" \
   certora/conf/setup.conf \
   --rule setupThresholdZeroAndSetsPositiveThreshold \
   --jar "$CERTORA/emv.jar" \
   --prover_args "-s z3"
 ```
 
-Result:
+Smoke result:
 
 - Exit code: `0`
-- Report directory: `/home/mmv/projects/certora-experiment/safe-smart-account/emv-2-certora-17-May--15-37/Reports`
-- Final HTML report: `emv-2-certora-17-May--15-37/Reports/FinalResults.html`
+- Report directory:
+  `/Users/mmvs/projects/certora-prover-local/safe-smart-account/emv-2-certora-17-May--21-56/Reports`
+- Final HTML report:
+  `emv-2-certora-17-May--21-56/Reports/FinalResults.html`
 - Machine-readable result:
 
 ```json
@@ -149,161 +196,164 @@ Result:
 }
 ```
 
+The `rule_not_vacuous` sanity witness was reported as violated in the text
+output, as expected for `rule_sanity: basic`; the target rule itself was
+`SUCCESS`.
+
 ## Benchmark Harness
 
-The commit-friendly benchmark harness is:
+The harness is:
 
 ```sh
-/home/mmv/projects/certora-experiment/scripts/run-safe-workflow-local.sh
+/Users/mmvs/projects/certora-prover-local/scripts/run-safe-workflow-local.sh
 ```
 
-It sources `${LOCAL_PROVER_ENV:-/home/mmv/projects/certora-experiment/.local-prover/env.sh}`, uses the local venv Python directly, regenerates `certora/munged`, runs the Safe workflow matrix sequentially, and writes timing artifacts under `.local-prover/benchmarks`. It keeps going after individual config failures so one bad or divergent spec does not hide timing data for later configs.
+It sources `${LOCAL_PROVER_ENV:-$ROOT/.local-prover/env.sh}`, regenerates
+`certora/munged`, runs the Safe workflow configs sequentially, and writes
+timing artifacts under `.local-prover/benchmarks`.
 
-Set `PER_CONFIG_TIMEOUT_SECONDS` for the next-machine benchmark if you want to avoid another unbounded `module` or `owner` wait:
+macOS portability notes:
+
+- `scripts/run-safe-workflow-local.sh` now uses `LOCAL_PROVER_TIME` or `gtime`
+  when GNU time is available.
+- If neither GNU `timeout` nor `gtimeout` is available, it uses
+  `scripts/run-with-timeout.py`.
+- The harness avoids recording a stale report path when a config fails before
+  creating a new report.
+
+Benchmark command used:
 
 ```sh
-PER_CONFIG_TIMEOUT_SECONDS=3600 /home/mmv/projects/certora-experiment/scripts/run-safe-workflow-local.sh
-```
-
-## Workflow Matrix Benchmark
-
-Safe's GitHub workflow runs these 13 configs as a matrix:
-
-```text
-execute, extensible, fallback, guards, hash, module, nativeTokenRefund,
-owner, safe, safeMigration, safeToL2Setup, setup, signatures
-```
-
-The cloud workflow run being compared against reportedly took about 21 minutes. The local benchmark below is not a perfect apples-to-apples comparison:
-
-- The GitHub workflow matrix runs configs as separate jobs; this benchmark ran them sequentially to capture per-config `/usr/bin/time -v` wall clock and RSS.
-- The cloud backend can distribute solver work differently than the open-source local prover jar.
-- The benchmark used the same config files and did not add solver overrides. Some configs therefore used their checked-in `prover_args`; configs without a solver pin used local defaults.
-- `module` and `owner` were manually terminated after they stopped making useful progress locally.
-
-The command shape was:
-
-```sh
-cd /home/mmv/projects/certora-experiment
-/usr/bin/time -v -o .local-prover/benchmarks/safe-workflow-local-overall.time \
+cd /Users/mmvs/projects/certora-prover-local
+PER_CONFIG_TIMEOUT_SECONDS=3600 \
+  .local-prover/bin/gtime -v \
+  -o .local-prover/benchmarks/safe-workflow-local-overall.time \
   scripts/run-safe-workflow-local.sh
 ```
+
+`/usr/bin/time -v` was requested originally, but this machine's `/usr/bin/time`
+is BSD time and rejects `-v`; the local GNU `gtime` replacement was used
+instead.
+
+The run was intentionally aborted during `module` after observing sustained
+lack of progress and repeated low-memory warnings. It did not submit to Certora
+cloud.
 
 Raw benchmark artifacts:
 
 ```text
-/home/mmv/projects/certora-experiment/.local-prover/benchmarks/safe-workflow-local-20260517T154224Z/results.csv
-/home/mmv/projects/certora-experiment/.local-prover/benchmarks/safe-workflow-local-20260517T154224Z/reports.tsv
-/home/mmv/projects/certora-experiment/.local-prover/benchmarks/safe-workflow-local-overall.time
+/Users/mmvs/projects/certora-prover-local/.local-prover/benchmarks/safe-workflow-local-20260517T195705Z/results.csv
+/Users/mmvs/projects/certora-prover-local/.local-prover/benchmarks/safe-workflow-local-20260517T195705Z/reports.tsv
+/Users/mmvs/projects/certora-prover-local/.local-prover/benchmarks/safe-workflow-local-20260517T195705Z/module.log
+/Users/mmvs/projects/certora-prover-local/.local-prover/benchmarks/safe-workflow-local-overall.time
 ```
 
-Benchmark machine configuration:
+The overall GNU time file is empty because the wrapper was killed externally
+during the abort before GNU time flushed its summary. Per-config timing rows
+were preserved for the completed configs. `module.time.csv` is also empty for
+the same reason.
+
+## Benchmark Machine
 
 | Item | Value |
 | --- | --- |
-| OS | Ubuntu 26.04 LTS, Linux `7.0.0-15-generic`, `x86_64` |
-| CPU | 11th Gen Intel Core i5-1135G7 @ 2.40GHz |
-| CPU topology | 1 socket, 4 cores, 8 threads |
-| Memory | 61 GiB RAM, 8 GiB swap |
-| Workspace disk | 98 GiB filesystem, 48 GiB free at benchmark time |
+| OS | macOS `26.4.1` build `25E253` |
+| Kernel/arch | Darwin `25.4.0`, `arm64` |
+| Machine | MacBook Pro `Mac15,10` |
+| CPU | Apple M3 Max |
+| CPU topology | 1 Apple SoC, 14 cores, 14 hardware threads; 10 performance cores and 4 efficiency cores |
+| Memory | 36 GB LPDDR5 |
+| Swap | `sysctl vm.swapusage` was denied in the sandbox; `vm_stat` after abort showed `Swapins: 0`, `Swapouts: 0` |
+| Workspace disk | 926 GiB filesystem, 734 GiB free at documentation time |
 | JDK | Temurin OpenJDK `19.0.2+7` |
 | Gradle | `7.6.4` |
-| Python | `3.11.15` in `.local-prover/venvs/certora-prover` |
+| Python | `3.14.5` in `.local-prover/venvs/certora-prover` |
 | Z3 | `4.16.0` |
 | cvc5 | `1.3.4` |
-| Solidity | `solc` `0.7.6+commit.7338295f` through `solc-select` and the `solc7.6` shim |
-| Rust | `rustc`/`cargo` `1.95.0` |
+| Solidity | `solc` `0.7.6+commit.7338295f.Darwin.appleclang` via `solc-select`, Rosetta, and the `solc7.6` shim |
+| Rust | `rustc 1.95.0`, `cargo 1.95.0` |
+| GNU time | `1.9` built under `.local-prover` |
 
-Overall local benchmark attempt:
+## Partial Benchmark Result
 
-- Start: `2026-05-17T15:42:25Z`
-- End: `2026-05-17T18:55:22Z`
-- Wall clock: `3:12:57`
-- Peak RSS across the benchmark: `5.55 GiB`
-- Exit status of wrapper: `0`, because the harness kept going after per-config failures.
+- Start: `2026-05-17T19:57:05Z`
+- Abort recorded: `2026-05-17T20:39:23Z`
+- Approximate elapsed before abort: `42m18s`
+- Per-config timeout requested: `3600` seconds
+- Completed configs before abort: `execute`, `extensible`, `fallback`,
+  `guards`, `hash`
+- Current config at abort: `module`
+- Configs not reached: `nativeTokenRefund`, `owner`, `safe`,
+  `safeMigration`, `safeToL2Setup`, `setup`, `signatures`
 
-Per-config results:
+Per-config completed rows:
 
-| Config | Status | Wall | User CPU | CPU % | Max RSS | Notes |
+| Config | Status | Wall | User CPU | CPU % | Max RSS | Report |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| `execute` | OK | 1.3m | 6.2m | 510% | 2.51 GiB |  |
-| `extensible` | OK | 4.2m | 8.9m | 219% | 5.55 GiB | Highest measured memory use. |
-| `fallback` | OK | 1.2m | 6.1m | 536% | 2.45 GiB |  |
-| `guards` | OK | 14.9m | 25.2m | 180% | 3.75 GiB | Slowest completed config. Most time was generated sanity checks. |
-| `hash` | OK | 1.2m | 6.9m | 577% | 3.58 GiB |  |
-| `module` | exit 1 | 127.3m | 917.0m | 721% | 4.31 GiB | Manually terminated after more than 2h. It sat at `5/13` processed, `36` complete, `30` pending for about 2h in generated invariant sanity checks. |
-| `nativeTokenRefund` | OK | 1.5m | 3.3m | 238% | 1.78 GiB |  |
-| `owner` | exit 1 | 33.6m | 85.4m | 257% | 4.61 GiB | Manually terminated after about 33m. It stopped making progress at `123` complete, `42` pending. |
-| `safe` | OK | 4.4m | 15.6m | 368% | 4.66 GiB |  |
-| `safeMigration` | exit 1 | 0.6m | 2.6m | 441% | 1.84 GiB | Local prover returned `SANITY_FAIL` for migration methods under `MIGRATION_SINGLETONisAlwaysCurrentContract`. |
-| `safeToL2Setup` | exit 1 | 0.4m | 1.6m | 411% | 1.35 GiB | Local prover returned `SANITY_FAIL` for `SafeToL2Setup.setupToL2(address)` under `_SELFisAlwaysCurrentContract`. |
-| `setup` | OK | 0.8m | 3.1m | 382% | 2.58 GiB |  |
-| `signatures` | exit 1 | 1.6m | 6.5m | 428% | 2.25 GiB | Local prover returned `FAIL` for `checkSignatures`; `ownerSignaturesAreProvidedForExecTransaction` succeeded. |
+| `execute` | OK | 37.89s | 207.68s | 615% | 2.28 GiB | `safe-smart-account/emv-3-certora-17-May--21-57/Reports` |
+| `extensible` | OK | 186.53s | 348.13s | 208% | 3.89 GiB | `safe-smart-account/emv-4-certora-17-May--21-57/Reports` |
+| `fallback` | OK | 38.45s | 206.20s | 612% | 1.97 GiB | `safe-smart-account/emv-5-certora-17-May--22-00/Reports` |
+| `guards` | OK | 544.96s | 963.77s | 193% | 2.56 GiB | `safe-smart-account/emv-6-certora-17-May--22-01/Reports` |
+| `hash` | OK | 39.01s | 217.02s | 631% | 2.16 GiB | `safe-smart-account/emv-7-certora-17-May--22-10/Reports` |
+| `module` | aborted | about 28m after module start | unavailable | unavailable | unavailable | partial `safe-smart-account/emv-8-certora-17-May--22-11/Reports`; no `output.json` |
 
-Takeaways:
-
-- Local sequential execution is much slower than the reported 21 minute cloud matrix. The local run had already exceeded the cloud wall time before reaching the slow `module` config.
-- The biggest local wall-time problems were not the short configs, but invariant-heavy configs with generated sanity checks: `module`, `owner`, and `guards`.
-- `module` alone consumed more than 2h before manual termination. Its user CPU was about 917 minutes, showing heavy multi-core solver use despite low apparent progress.
-- Several configs did not just run slowly; they produced local prover result differences (`SANITY_FAIL` or `FAIL`). Treat `safeMigration`, `safeToL2Setup`, and `signatures` as semantic/version differences or local-prover investigation items, not timing successes.
-- Peak memory stayed below 6 GiB in this sequential run. CPU parallelism was high in some rows, especially `module` at `721%`.
-
-## SafeMigration And SafeToL2Setup Sanity
-
-The local benchmark did use the relevant workflow configs:
+`module` evidence at abort:
 
 ```text
-certora/conf/safeMigration.conf
-certora/conf/safeToL2Setup.conf
+Ping 2m - Processed 5/13 (38%) rules. 92 tasks complete, 31 pending.
+...
+Ping 27m - Processed 5/13 (38%) rules. 92 tasks complete, 31 pending.
 ```
 
-Both are listed directly in Safe's workflow matrix through `certora/conf/${{ matrix.rule }}.conf`. Neither config sets `rule_sanity`; the benchmark logs confirm the jar commands did not include `-ruleSanityChecks`. The surprising local behavior is that the open-source jar itself defaults `ruleSanityChecks` to `basic`, so omitting the option is not the same as disabling sanity in this build.
+The stalled work was mainly generated sanity/vacuity checks for module-list
+invariants, for example:
 
-The failures do not look like the main invariants failing. They look like generated sanity checks around those invariants:
-
-- `safeMigration` reported `SANITY_FAIL` for the direct `SafeMigration.migrate*` methods under `MIGRATION_SINGLETONisAlwaysCurrentContract`, while the same invariant checks against the `SafeMock` delegate-call paths were `SUCCESS`.
-- `safeToL2Setup` reported `SANITY_FAIL` for `SafeToL2Setup.setupToL2(address)` under `_SELFisAlwaysCurrentContract`, while the delegate-call paths were `SUCCESS`.
-- `SafeToL2Setup.spec` already warns that `_SELFisAlwaysCurrentContract` fails sanity when `"rule_sanity": "basic"` is enabled.
-
-Confirmatory reruns with sanity disabled passed locally:
-
-```sh
-cd /home/mmv/projects/certora-experiment/safe-smart-account
-/home/mmv/projects/certora-experiment/.local-prover/venvs/certora-prover/bin/python "$CERTORA/certoraRun.py" \
-  certora/conf/safeMigration.conf \
-  --jar "$CERTORA/emv.jar" \
-  --rule_sanity none
-
-/home/mmv/projects/certora-experiment/.local-prover/venvs/certora-prover/bin/python "$CERTORA/certoraRun.py" \
-  certora/conf/safeToL2Setup.conf \
-  --jar "$CERTORA/emv.jar" \
-  --rule_sanity none
+```text
+inListReachable-Induction base: After the constructor-rule_not_vacuous
+reachHeadNext-Induction base: After the constructor-rule_not_vacuous
+nextNull-Induction base: After the constructor-rule_not_vacuous
+reachableInList-Induction base: After the constructor-rule_not_vacuous
+reach_next-Induction base: After the constructor-rule_not_vacuous
+reach_null-Induction base: After the constructor-rule_not_vacuous
+reach_invariant-Induction base: After the constructor-rule_not_vacuous
+sentinelIsNotAmodule-Induction base: After the constructor-rule_not_vacuous
 ```
 
-Results:
+The log repeatedly reported low available system memory:
 
-| Config | Result With `--rule_sanity none` | Wall | Max RSS | Report |
-| --- | --- | ---: | ---: | --- |
-| `safeMigration` | exit `0`, all rules `SUCCESS` | 18s | 1.32 GiB | `safe-smart-account/emv-16-certora-17-May--19-27/Reports/output.json` |
-| `safeToL2Setup` | exit `0`, all rules `SUCCESS` | 13s | 0.99 GiB | `safe-smart-account/emv-17-certora-17-May--19-27/Reports/output.json` |
+```text
+Warning: Extremely low available memory: 59MB out of a total of 36864MB are left.
+Available memory has recovered: 534MB out of a total of 36864MB are left.
+```
 
-So this is probably not a Safe contract bug. The strongest current explanation is a prover behavior/version/default difference: the Safe configs omit `rule_sanity`, while the local open-source jar treats omission as `basic`. These specs were written or run in the cloud in a way that did not make those sanity checks fail the job. The direct-call sanity failures are consistent with the specs' model: the direct non-view library calls are expected to revert, while the meaningful migration/setup behavior is exercised through delegate calls from `SafeMock`.
+Interpretation:
+
+- `module` is not blocked on build, Solidity compilation, or cloud submission.
+  It reaches the local prover and spends time in generated invariant sanity
+  checks.
+- More CPU alone is unlikely to be the first fix on this 36 GB machine. Extra
+  cores can increase concurrent solver work and make memory pressure worse.
+- More memory is the more direct hardware improvement for this run. A 64 GB+
+  machine is a better candidate for the full local `module` benchmark.
+- If the goal is to benchmark the main module rules rather than generated
+  sanity witnesses, rerun with narrowed rules or changed sanity settings and
+  record that as a separate benchmark variant.
 
 ## Generated Paths
 
-Generated paths from this local run:
+These generated paths are intentionally ignored and should not be committed:
 
 ```text
-/home/mmv/projects/certora-experiment/.local-prover
-/home/mmv/projects/certora-experiment/CertoraProver/.gradle
-/home/mmv/projects/certora-experiment/CertoraProver/build
-/home/mmv/projects/certora-experiment/CertoraProver/*/build
-/home/mmv/projects/certora-experiment/CertoraProver/lib/*/build
-/home/mmv/projects/certora-experiment/CertoraProver/fried-egg/Cargo.lock
-/home/mmv/projects/certora-experiment/CertoraProver/fried-egg/target
-/home/mmv/projects/certora-experiment/CertoraProver/scripts/Gimli-DWARF-JSONDump/target
-/home/mmv/projects/certora-experiment/safe-smart-account/certora/munged
-/home/mmv/projects/certora-experiment/safe-smart-account/.certora_internal
-/home/mmv/projects/certora-experiment/safe-smart-account/emv-*-certora-*
-/home/mmv/projects/certora-experiment/.local-prover/benchmarks
+/Users/mmvs/projects/certora-prover-local/.local-prover
+/Users/mmvs/projects/certora-prover-local/CertoraProver/.gradle
+/Users/mmvs/projects/certora-prover-local/CertoraProver/build
+/Users/mmvs/projects/certora-prover-local/CertoraProver/*/build
+/Users/mmvs/projects/certora-prover-local/CertoraProver/lib/*/build
+/Users/mmvs/projects/certora-prover-local/CertoraProver/fried-egg/Cargo.lock
+/Users/mmvs/projects/certora-prover-local/CertoraProver/fried-egg/target
+/Users/mmvs/projects/certora-prover-local/CertoraProver/scripts/Gimli-DWARF-JSONDump/target
+/Users/mmvs/projects/certora-prover-local/safe-smart-account/certora/munged
+/Users/mmvs/projects/certora-prover-local/safe-smart-account/.certora_internal
+/Users/mmvs/projects/certora-prover-local/safe-smart-account/emv-*-certora-*
+/Users/mmvs/projects/certora-prover-local/.local-prover/benchmarks
 ```
