@@ -24,6 +24,7 @@ import java.io.Closeable
 import java.util.*
 import java.util.concurrent.*
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 private val logger = Logger(GeneralUtilsLoggerTypes.PARALLEL)
 
@@ -271,7 +272,13 @@ class ParallelPool private constructor(forkJoinPool: ForkJoinPool, internal val 
         private val GLOBAL_TIMERS_THREAD_COUNT = System.getProperty("cvt.timer.threads")?.toIntOrNull() ?: 1
         private val SCOPED_ALLOC_CLOSE_DELAY = System.getProperty("cvt.scoped.alloc.close.delay")?.toLongOrNull() ?: 10
 
-        private val globalTimers = Executors.newScheduledThreadPool(GLOBAL_TIMERS_THREAD_COUNT)
+        private val globalTimerThreadCounter = AtomicInteger(0)
+        private val globalTimers = Executors.newScheduledThreadPool(GLOBAL_TIMERS_THREAD_COUNT) {
+            Executors.defaultThreadFactory().newThread(it).also { thread ->
+                thread.isDaemon = true
+                thread.name = "ParallelPool-global-timer-${globalTimerThreadCounter.incrementAndGet()}"
+            }
+        }
 
         fun <T: Closeable, R, U> allocInScope(k: ResourceKey<T, U>, mk: (U) -> T, f: (T) -> R) : R {
             val t = Thread.currentThread()

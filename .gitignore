@@ -11,6 +11,7 @@ CertoraProver/fried-egg/target/
 CertoraProver/scripts/Gimli-DWARF-JSONDump/target/
 
 # Safe local Certora output.
+.certora_internal/
 safe-smart-account/.certora_internal/
 safe-smart-account/certora/munged/
 safe-smart-account/emv-*-certora-*/

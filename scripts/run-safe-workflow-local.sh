@@ -14,6 +14,10 @@ fi
 # shellcheck disable=SC1090
 . "$ENV_FILE"
 
+if [[ " ${JAVA_TOOL_OPTIONS:-} " != *" -Djava.awt.headless=true "* ]]; then
+  export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-Djava.awt.headless=true"
+fi
+
 VENV="${LOCAL_PROVER_VENV:-$ROOT/.local-prover/venvs/certora-prover}"
 OUT_BASE="${LOCAL_PROVER_BENCH_DIR:-$ROOT/.local-prover/benchmarks}"
 PER_CONFIG_TIMEOUT_SECONDS="${PER_CONFIG_TIMEOUT_SECONDS:-}"
@@ -66,6 +70,7 @@ overall_start="$(date +%s)"
   echo "benchmark_dir=$out"
   echo "start_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "per_config_timeout_seconds=${PER_CONFIG_TIMEOUT_SECONDS:-none}"
+  echo "java_tool_options=${JAVA_TOOL_OPTIONS:-}"
 } | tee "$overall"
 
 for rule in "${rules[@]}"; do
