@@ -261,3 +261,103 @@ safe-smart-account/certora/munged/
 CertoraProver/**/build/
 CertoraProver/**/target/
 ```
+
+## Benchmark - 2026-05-18 devbox
+
+This run used the current checkout at:
+
+```text
+/home/mmv/projects/certora-experiment
+```
+
+The runner matched the Safe workflow config list and used local-only execution flags:
+
+- `--jar "$CERTORA/emv.jar"`
+- `--rule_sanity none`
+- `--wait_for_results=all`
+
+The verifier command lines in the per-config logs show `-ruleSanityChecks none`, so the failures below are not Certora rule sanity checks.
+
+Command:
+
+```sh
+cd /home/mmv/projects/certora-experiment
+/usr/bin/time -v \
+  -o .local-prover/benchmarks/safe-workflow-local-rerun-overall-20260518T080856Z.time \
+  env PER_CONFIG_TIMEOUT_SECONDS=3600 LOCAL_PROVER_RULE_SANITY=none \
+  scripts/run-safe-workflow-local.sh \
+  > .local-prover/benchmarks/safe-workflow-local-rerun-overall-20260518T080856Z.log \
+  2>&1
+```
+
+Artifacts:
+
+```text
+/home/mmv/projects/certora-experiment/.local-prover/benchmarks/safe-workflow-local-20260518T080856Z
+/home/mmv/projects/certora-experiment/.local-prover/benchmarks/safe-workflow-local-20260518T080856Z/results.csv
+/home/mmv/projects/certora-experiment/.local-prover/benchmarks/safe-workflow-local-20260518T080856Z/reports.tsv
+/home/mmv/projects/certora-experiment/.local-prover/benchmarks/safe-workflow-local-rerun-overall-20260518T080856Z.log
+/home/mmv/projects/certora-experiment/.local-prover/benchmarks/safe-workflow-local-rerun-overall-20260518T080856Z.time
+```
+
+Machine configuration:
+
+| Item | Value |
+| --- | --- |
+| OS | Ubuntu 26.04 LTS |
+| Kernel | Linux `7.0.0-15-generic` |
+| Architecture | `x86_64` |
+| CPU | Intel Core i5-1135G7 @ 2.40 GHz |
+| CPU topology | 1 socket, 4 cores, 8 threads |
+| RAM | 61 GiB |
+| Swap | 8.0 GiB |
+| Workspace disk | `/dev/mapper/ubuntu--vg-ubuntu--lv`, 98 GiB total, 44 GiB free at benchmark time |
+| `/tmp` | `tmpfs`, 31 GiB total, 17 GiB free at benchmark time |
+| JDK | Temurin OpenJDK `19.0.2+7` |
+| Gradle | `7.6.4` |
+| Python | `3.11.15` in `.local-prover/venvs/certora-prover` |
+| Z3 | `4.16.0` |
+| cvc5 | `1.3.4` |
+| Solidity | `solc 0.7.6+commit.7338295f` through `solc-select` and the `solc7.6` shim |
+| Rust | `rustc 1.95.0`, `cargo 1.95.0` |
+
+Overall:
+
+- Start: `2026-05-18T08:08:56Z`
+- End: `2026-05-18T09:07:31Z`
+- Script elapsed: `3515s`
+- `/usr/bin/time -v` wall clock: `58:34.87`
+- User CPU: `19235.04s`
+- System CPU: `248.88s`
+- CPU: `554%`
+- Max RSS: `4639052 KiB`
+- Swaps: `0`
+- Wrapper exit status: `0`
+
+Per-config results:
+
+| Config | Exit | Wall s | User CPU s | CPU % | Max RSS KiB | Report |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `execute` | 0 | 45.59 | 213.87 | 488% | 4169452 | `emv-18-certora-18-May--08-09/Reports` |
+| `extensible` | 0 | 146.95 | 377.45 | 265% | 4099500 | `emv-19-certora-18-May--08-09/Reports` |
+| `fallback` | 0 | 49.61 | 243.91 | 515% | 2550904 | `emv-20-certora-18-May--08-12/Reports` |
+| `guards` | 0 | 472.67 | 843.87 | 188% | 3490272 | `emv-21-certora-18-May--08-13/Reports` |
+| `hash` | 0 | 49.09 | 259.66 | 552% | 2698916 | `emv-22-certora-18-May--08-20/Reports` |
+| `module` | 0 | 102.86 | 608.52 | 613% | 3744392 | `emv-23-certora-18-May--08-21/Reports` |
+| `nativeTokenRefund` | 0 | 30.74 | 125.66 | 428% | 3351012 | `emv-24-certora-18-May--08-23/Reports` |
+| `owner` | 1 | 2421.31 | 15584.37 | 647% | 4639052 | `emv-25-certora-18-May--08-23/Reports` |
+| `safe` | 0 | 90.92 | 496.97 | 571% | 3093436 | `emv-26-certora-18-May--09-04/Reports` |
+| `safeMigration` | 0 | 18.14 | 90.73 | 521% | 1271160 | `emv-27-certora-18-May--09-05/Reports` |
+| `safeToL2Setup` | 0 | 13.23 | 60.80 | 480% | 1029620 | `emv-28-certora-18-May--09-06/Reports` |
+| `setup` | 0 | 31.54 | 133.35 | 442% | 2223616 | `emv-29-certora-18-May--09-06/Reports` |
+| `signatures` | 1 | 41.57 | 195.50 | 488% | 1796744 | `emv-30-certora-18-May--09-06/Reports` |
+
+Result differences and notes:
+
+- Compared with the WSL/Ryzen benchmark documented above, this devbox run was slower: `58:34.87` wall clock versus `17:11.84`.
+- `owner` was the largest delta. It took `2421.31s` and exited `1`; the WSL/Ryzen benchmark completed `owner` successfully in `386.57s`.
+- `owner` progressed through actual rules, not sanity checks. It reached `17/18` top-level rules, then `Reports/output.json` recorded `reach_next` timing out on `swapOwner(address,address,address)`. The log also reported a local prover callgraph construction error around `execTransaction(...)` and exited with code `1`.
+- `safeMigration` and `safeToL2Setup` both passed with `--rule_sanity none`. That reconfirms the earlier local sanity failures were caused by generated sanity jobs, not by the Safe rules themselves.
+- `signatures` still failed as before. `Reports/output.json` has `checkSignatures: FAIL`, while `ownerSignaturesAreProvidedForExecTransaction` and the envfree checks succeeded. The failing assertion is `checkNSignatures called twice separately...`.
+- Peak RSS was about `4.6 GiB`, and `/usr/bin/time` reported `0` swaps. This run's failures were solver/prover outcomes, not an obvious RAM exhaustion symptom.
+- The benchmark wrapper exits `0` even when individual configs fail, because it records each config status and continues through the full config list.
