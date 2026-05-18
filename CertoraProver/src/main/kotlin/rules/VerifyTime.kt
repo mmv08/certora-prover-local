@@ -37,12 +37,8 @@ sealed class VerifyTime {
         val endTime: Long
     ) : VerifyTime() {
 
-        init {
-            require(startTime <= endTime) { "Expected the startTime $startTime to be at most the endTime $endTime" }
-        }
-
         override val timeSeconds: Long
-            get() = (endTime - startTime) / 1000
+            get() = max(0, endTime - startTime) / 1000
     }
 
     /** No time is computed. */

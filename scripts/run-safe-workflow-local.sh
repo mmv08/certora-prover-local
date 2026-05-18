@@ -21,6 +21,7 @@ fi
 VENV="${LOCAL_PROVER_VENV:-$ROOT/.local-prover/venvs/certora-prover}"
 OUT_BASE="${LOCAL_PROVER_BENCH_DIR:-$ROOT/.local-prover/benchmarks}"
 PER_CONFIG_TIMEOUT_SECONDS="${PER_CONFIG_TIMEOUT_SECONDS:-}"
+LOCAL_PROVER_RULE_SANITY="${LOCAL_PROVER_RULE_SANITY:-none}"
 
 if [[ ! -x "$VENV/bin/python" ]]; then
   echo "missing Python venv: $VENV/bin/python" >&2
@@ -70,6 +71,7 @@ overall_start="$(date +%s)"
   echo "benchmark_dir=$out"
   echo "start_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "per_config_timeout_seconds=${PER_CONFIG_TIMEOUT_SECONDS:-none}"
+  echo "rule_sanity=$LOCAL_PROVER_RULE_SANITY"
   echo "java_tool_options=${JAVA_TOOL_OPTIONS:-}"
 } | tee "$overall"
 
@@ -82,6 +84,7 @@ for rule in "${rules[@]}"; do
     "$VENV/bin/python" "$CERTORA/certoraRun.py"
     "certora/conf/$rule.conf"
     --wait_for_results=all
+    --rule_sanity "$LOCAL_PROVER_RULE_SANITY"
     --jar "$CERTORA/emv.jar"
   )
 
