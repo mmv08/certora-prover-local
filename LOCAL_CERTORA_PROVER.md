@@ -361,3 +361,109 @@ Result differences and notes:
 - `signatures` still failed as before. `Reports/output.json` has `checkSignatures: FAIL`, while `ownerSignaturesAreProvidedForExecTransaction` and the envfree checks succeeded. The failing assertion is `checkNSignatures called twice separately...`.
 - Peak RSS was about `4.6 GiB`, and `/usr/bin/time` reported `0` swaps. This run's failures were solver/prover outcomes, not an obvious RAM exhaustion symptom.
 - The benchmark wrapper exits `0` even when individual configs fail, because it records each config status and continues through the full config list.
+
+## Benchmark - 2026-05-18 macOS M3 Max
+
+This run used the current checkout at:
+
+```text
+/Users/mmvs/projects/certora-prover-local
+```
+
+The local prover was rebuilt immediately before the benchmark:
+
+```sh
+cd /Users/mmvs/projects/certora-prover-local
+. .local-prover/env.sh
+cd CertoraProver
+gradle --no-daemon assemble
+```
+
+`gradle --no-daemon assemble` completed successfully in `3m 13s`. The first attempt from the sandbox failed because Gradle's single-use daemon opens a local socket; the successful run was executed outside that sandbox restriction.
+
+macOS `/usr/bin/time` does not provide the GNU `-v` output used in the Linux runs, so this run used the repo-local GNU time binary at `.local-prover/bin/gtime`:
+
+```sh
+cd /Users/mmvs/projects/certora-prover-local
+STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+mkdir -p .local-prover/benchmarks
+PER_CONFIG_TIMEOUT_SECONDS=3600 LOCAL_PROVER_RULE_SANITY=none \
+  .local-prover/bin/gtime -v \
+  -o ".local-prover/benchmarks/safe-workflow-local-rerun-macos-overall-${STAMP}.time" \
+  scripts/run-safe-workflow-local.sh \
+  > ".local-prover/benchmarks/safe-workflow-local-rerun-macos-overall-${STAMP}.log" \
+  2>&1
+```
+
+Artifacts:
+
+```text
+/Users/mmvs/projects/certora-prover-local/.local-prover/benchmarks/safe-workflow-local-20260518T185716Z
+/Users/mmvs/projects/certora-prover-local/.local-prover/benchmarks/safe-workflow-local-20260518T185716Z/results.csv
+/Users/mmvs/projects/certora-prover-local/.local-prover/benchmarks/safe-workflow-local-20260518T185716Z/reports.tsv
+/Users/mmvs/projects/certora-prover-local/.local-prover/benchmarks/safe-workflow-local-rerun-macos-overall-20260518T185715Z.log
+/Users/mmvs/projects/certora-prover-local/.local-prover/benchmarks/safe-workflow-local-rerun-macos-overall-20260518T185715Z.time
+```
+
+Machine configuration:
+
+| Item | Value |
+| --- | --- |
+| OS | macOS `26.4.1` build `25E253` |
+| Kernel | Darwin `25.4.0` `RELEASE_ARM64_T6031` |
+| Architecture | `arm64` |
+| CPU | Apple M3 Max |
+| CPU topology | 1 SoC, 14 cores (10 performance, 4 efficiency), 14 hardware threads |
+| RAM | 36 GB LPDDR5 |
+| Swap | macOS dynamic swap; benchmark reported `0` swaps |
+| Workspace disk | `/dev/disk3s5`, 926 GiB total, 734 GiB free at benchmark time |
+| `/tmp` | `/private/tmp` on the same APFS data volume |
+| JDK | Temurin OpenJDK `19.0.2+7` |
+| Gradle | `7.6.4` |
+| Python | `3.14.5` in `.local-prover/venvs/certora-prover` |
+| Z3 | `4.16.0` |
+| cvc5 | `1.3.4` |
+| Solidity | `solc 0.7.6+commit.7338295f.Darwin.appleclang` through `solc-select` and the `solc7.6` shim |
+| Rust | `rustc 1.95.0`, `cargo 1.95.0` |
+
+Overall:
+
+- Start: `2026-05-18T18:57:16Z`
+- End: `2026-05-18T19:15:23Z`
+- Script elapsed: `1087s`
+- `gtime -v` wall clock: `18:08.09`
+- User CPU: `6606.79s`
+- System CPU: `349.82s`
+- CPU: `639%`
+- Max RSS: `4293632 KiB`
+- Swaps: `0`
+- Wrapper exit status: `0`
+
+Per-config results:
+
+| Config | Exit | Wall s | User CPU s | CPU % | Max RSS KiB | Report |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `execute` | 0 | 27.00 | 114.97 | 477% | 2983088 | `emv-9-certora-18-May--20-57/Reports` |
+| `extensible` | 0 | 100.96 | 225.82 | 248% | 4293632 | `emv-10-certora-18-May--20-57/Reports` |
+| `fallback` | 0 | 28.77 | 135.64 | 533% | 2270256 | `emv-11-certora-18-May--20-59/Reports` |
+| `guards` | 0 | 286.33 | 435.03 | 168% | 2310704 | `emv-12-certora-18-May--20-59/Reports` |
+| `hash` | 0 | 27.35 | 145.44 | 599% | 2985632 | `emv-13-certora-18-May--21-04/Reports` |
+| `module` | 0 | 54.27 | 390.26 | 783% | 2850512 | `emv-14-certora-18-May--21-05/Reports` |
+| `nativeTokenRefund` | 0 | 18.79 | 72.00 | 424% | 1469808 | `emv-15-certora-18-May--21-06/Reports` |
+| `owner` | 0 | 432.52 | 4516.90 | 1071% | 4203712 | `emv-16-certora-18-May--21-06/Reports` |
+| `safe` | 0 | 44.80 | 279.19 | 701% | 2940016 | `emv-17-certora-18-May--21-13/Reports` |
+| `safeMigration` | 0 | 11.33 | 58.19 | 565% | 1661216 | `emv-18-certora-18-May--21-14/Reports` |
+| `safeToL2Setup` | 0 | 8.06 | 37.56 | 508% | 908800 | `emv-19-certora-18-May--21-14/Reports` |
+| `setup` | 0 | 20.40 | 77.10 | 427% | 1648032 | `emv-20-certora-18-May--21-14/Reports` |
+| `signatures` | 1 | 26.39 | 118.30 | 491% | 1671072 | `emv-21-certora-18-May--21-14/Reports` |
+
+Result differences and notes:
+
+- The benchmark completed all 13 configs. Only `signatures` exited `1`, matching the WSL and devbox runs.
+- `signatures` failed with `checkSignatures: FAIL`; `ownerSignaturesAreProvidedForExecTransaction` and envfree checks succeeded. The concrete assertion was still `checkNSignatures called twice separately...`. The log also reported the same callgraph construction failure around `execTransaction(...)`.
+- `module` completed successfully in `54.27s`; the earlier module stall was not reproduced with `--rule_sanity none`.
+- `owner` completed successfully in `432.52s`. This is close to the WSL/Ryzen run (`386.57s`) and differs from the devbox run, where `owner` timed out on `reach_next`/`swapOwner`.
+- The dominant cost was solver-heavy `owner` proof work, especially induction-base and `swapOwner(address,address,address)` obligations. Examples from the log: `inListReachable-Induction base` took `275s` with `267s` solver time, and `reachableInList-Using general requirements-swapOwner` took `263s` with `259s` solver time.
+- Peak RSS was about `4.3 GiB`, and `gtime` reported `0` swaps. More RAM is not the obvious bottleneck for this run; CPU and solver parallelism dominate the slow configs.
+- During `guards`, the prover emitted a transient host-level low-memory warning, then recovered. Per-config max RSS for `guards` was only `2310704 KiB`, so that warning did not correspond to this config alone consuming most of the 36 GB host RAM.
+- `results.csv` contains an extra GNU time diagnostic line before the `signatures` row: `Command exited with non-zero status 1`. The per-config table above omits that non-CSV diagnostic row.
