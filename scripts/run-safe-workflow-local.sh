@@ -22,6 +22,18 @@ VENV="${LOCAL_PROVER_VENV:-$ROOT/.local-prover/venvs/certora-prover}"
 OUT_BASE="${LOCAL_PROVER_BENCH_DIR:-$ROOT/.local-prover/benchmarks}"
 PER_CONFIG_TIMEOUT_SECONDS="${PER_CONFIG_TIMEOUT_SECONDS:-}"
 LOCAL_PROVER_RULE_SANITY="${LOCAL_PROVER_RULE_SANITY:-none}"
+TIME_BIN="${LOCAL_PROVER_TIME:-}"
+
+if [[ -z "$TIME_BIN" ]]; then
+  if command -v gtime >/dev/null 2>&1; then
+    TIME_BIN="$(command -v gtime)"
+  elif /usr/bin/time -f '%e' true >/dev/null 2>&1; then
+    TIME_BIN="/usr/bin/time"
+  else
+    echo "missing GNU time; install it or set LOCAL_PROVER_TIME" >&2
+    exit 2
+  fi
+fi
 
 if [[ ! -x "$VENV/bin/python" ]]; then
   echo "missing Python venv: $VENV/bin/python" >&2
@@ -73,12 +85,14 @@ overall_start="$(date +%s)"
   echo "per_config_timeout_seconds=${PER_CONFIG_TIMEOUT_SECONDS:-none}"
   echo "rule_sanity=$LOCAL_PROVER_RULE_SANITY"
   echo "java_tool_options=${JAVA_TOOL_OPTIONS:-}"
+  echo "time_bin=$TIME_BIN"
 } | tee "$overall"
 
 for rule in "${rules[@]}"; do
   echo "[$(date -u +%H:%M:%S)] starting $rule"
   log="$out/$rule.log"
   row="$out/$rule.time.csv"
+  before_report_dir="$(ls -td "$SAFE"/emv-*-certora-*/Reports 2>/dev/null | head -n 1 || true)"
 
   cmd=(
     "$VENV/bin/python" "$CERTORA/certoraRun.py"
@@ -89,12 +103,18 @@ for rule in "${rules[@]}"; do
   )
 
   if [[ -n "$PER_CONFIG_TIMEOUT_SECONDS" ]]; then
-    timed_cmd=(timeout --preserve-status "$PER_CONFIG_TIMEOUT_SECONDS" "${cmd[@]}")
+    if command -v timeout >/dev/null 2>&1; then
+      timed_cmd=(timeout --preserve-status "$PER_CONFIG_TIMEOUT_SECONDS" "${cmd[@]}")
+    elif command -v gtimeout >/dev/null 2>&1; then
+      timed_cmd=(gtimeout --preserve-status "$PER_CONFIG_TIMEOUT_SECONDS" "${cmd[@]}")
+    else
+      timed_cmd=("$VENV/bin/python" "$ROOT/scripts/run-with-timeout.py" "$PER_CONFIG_TIMEOUT_SECONDS" -- "${cmd[@]}")
+    fi
   else
     timed_cmd=("${cmd[@]}")
   fi
 
-  /usr/bin/time \
+  "$TIME_BIN" \
     -f "$rule,%e,%U,%S,%P,%M,%x,%I,%O,%F,%R,%c,%w" \
     -o "$row" \
     "${timed_cmd[@]}" \
@@ -104,6 +124,9 @@ for rule in "${rules[@]}"; do
   cat "$row" >> "$csv"
 
   report_dir="$(ls -td "$SAFE"/emv-*-certora-*/Reports 2>/dev/null | head -n 1 || true)"
+  if [[ "$report_dir" == "$before_report_dir" ]]; then
+    report_dir=""
+  fi
   output_json=""
   if [[ -n "$report_dir" && -f "$report_dir/output.json" ]]; then
     output_json="$("$VENV/bin/python" -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1])), sort_keys=True))' "$report_dir/output.json" 2>/dev/null || true)"

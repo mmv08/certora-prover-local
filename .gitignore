@@ -1,5 +1,6 @@
 # Local toolchain, caches, downloads, and benchmark output.
 .local-prover/
+__pycache__/
 
 # CertoraProver build outputs.
 CertoraProver/.gradle/
@@ -15,6 +16,10 @@ CertoraProver/scripts/Gimli-DWARF-JSONDump/target/
 safe-smart-account/.certora_internal/
 safe-smart-account/certora/munged/
 safe-smart-account/emv-*-certora-*/
+
+# Local Certora example run outputs (prover internal; keep the source files).
+CertoraProver/Public/TestEVM/ClaudeVaultExample/emv-*-certora-*/
+CertoraProver/Public/TestEVM/ClaudeVaultExample/run-*.log
 
 # Safe/JS generated output if dependencies are installed locally.
 safe-smart-account/node_modules/

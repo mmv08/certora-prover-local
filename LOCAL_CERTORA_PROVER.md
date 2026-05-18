@@ -17,7 +17,7 @@ cd /home/mmv/Projects/certora-prover-local
 . .local-prover/env.sh
 ```
 
-The important environment values are:
+Important environment values:
 
 ```sh
 CERTORA=/home/mmv/Projects/certora-prover-local/.local-prover/certora
@@ -26,7 +26,7 @@ GRADLE_USER_HOME=/home/mmv/Projects/certora-prover-local/.local-prover/gradle-ho
 LOCAL_PROVER_VENV=/home/mmv/Projects/certora-prover-local/.local-prover/venvs/certora-prover
 ```
 
-`CERTORA` has two roles in this checkout:
+`CERTORA` has two roles:
 
 - Gradle copies local prover outputs there during `assemble`.
 - `certoraRun.py` discovers the local prover from `$CERTORA/emv.jar`.
@@ -46,7 +46,7 @@ Use the venv interpreter directly for local runs:
 /home/mmv/Projects/certora-prover-local/.local-prover/venvs/certora-prover/bin/python
 ```
 
-The venv contains the Python dependencies used by the repo-local `certoraRun.py`. The Safe workflow pins `certora-cli==7.29.2`, but this local run calls the checked-out `certoraRun.py` directly rather than the installed `certoraRun` console script.
+The Safe workflow pins `certora-cli==7.29.2`, but this local benchmark calls the checked-out `$CERTORA/certoraRun.py` directly rather than relying on the installed console script.
 
 ## Build And Runtime Quirks
 
@@ -81,7 +81,7 @@ This only affects reported duration accounting. It does not change solver querie
 
 ## Safe Workflow Matching
 
-Safe's workflow is:
+Safe's workflow command is:
 
 ```sh
 cd certora
@@ -102,11 +102,13 @@ The local runner uses the same 13 config names and regenerates `certora/munged`,
 
 `--rule_sanity none` is intentionally explicit. Safe's workflow and several Safe config files omit `rule_sanity`; this local jar defaults omitted sanity to `basic`, which generated expensive `rule_not_vacuous` and `invariant_not_trivial_postcondition` jobs. Per Certora team guidance, sanity checks are for development, not this production-style workflow comparison, so local benchmarks should pass `--rule_sanity none` explicitly.
 
-The local runner defaults to this value:
+The local runner defaults to:
 
 ```sh
 LOCAL_PROVER_RULE_SANITY="${LOCAL_PROVER_RULE_SANITY:-none}"
 ```
+
+It also supports `LOCAL_PROVER_TIME` for a GNU-compatible `time` binary and falls back through `timeout`, `gtimeout`, or `scripts/run-with-timeout.py` for per-config timeouts.
 
 ## Safe Source And solc
 
